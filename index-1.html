@@ -7044,5 +7044,453 @@ article.item:has(.fp-water) {
   if (typeof render === "function") render();
 })();
 </script>
+  <style>
+#fpWeeklyGoals .wg-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+#fpWeeklyGoals .wg-list {
+  display: grid;
+  gap: 9px;
+}
+
+#fpWeeklyGoals .wg-card {
+  padding: 13px;
+  border: 1px solid #304052;
+  border-radius: 14px;
+  background: #141e29;
+}
+
+#fpWeeklyGoals .wg-card.is-complete {
+  border-color: #3da576;
+  background: linear-gradient(110deg, #123b2b, #14251f);
+}
+
+#fpWeeklyGoals .wg-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#fpWeeklyGoals .wg-heading strong {
+  font-size: 15px;
+}
+
+#fpWeeklyGoals .wg-count {
+  white-space: nowrap;
+  font-size: 24px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+
+#fpWeeklyGoals .is-complete .wg-count {
+  color: #66e8aa;
+}
+
+#fpWeeklyGoals .wg-track {
+  height: 6px;
+  overflow: hidden;
+  margin: 9px 0 6px;
+  border-radius: 20px;
+  background: #293747;
+}
+
+#fpWeeklyGoals .wg-fill {
+  height: 100%;
+  background: #ff9136;
+}
+
+#fpWeeklyGoals .is-complete .wg-fill {
+  background: #58dea0;
+}
+
+#fpWeeklyGoals .wg-caption {
+  color: #a9b7c9;
+  font-size: 12px;
+}
+
+#fpWeeklyGoals .wg-history {
+  margin-top: 18px;
+}
+
+#fpWeeklyGoals .wg-history summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+#fpWeeklyGoals .wg-history-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin: 12px 0;
+}
+
+#fpWeeklyGoals .wg-week {
+  padding: 9px 5px;
+  border: 1px solid #354254;
+  border-radius: 9px;
+  text-align: center;
+  background: #19232f;
+}
+
+#fpWeeklyGoals .wg-week[data-result="yes"] {
+  border-color: #367d59;
+  background: #153627;
+}
+
+#fpWeeklyGoals .wg-week[data-result="no"] {
+  border-color: #784150;
+  background: #35202a;
+}
+
+#fpWeeklyGoals .wg-week small {
+  display: block;
+  font-size: 10px;
+}
+
+#fpWeeklyGoals .wg-week b {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+}
+</style>
+
+<script>
+(() => {
+  "use strict";
+
+  if (document.getElementById("fpWeeklyGoals")) return;
+
+  /*
+   * Aufgaben werden anhand ihrer Zielzuordnung gezählt.
+   * Diese Namen erkennen zusätzlich ältere Aufgaben ohne Zuordnung.
+   */
+  const definitions = [
+    {
+      title: "Gym",
+      icon: "🏋️",
+      goal: "Gym – 4x Woche",
+      target: 4,
+      names: ["Gym"]
+    },
+    {
+      title: "Laufen",
+      icon: "🏃",
+      goal: "Laufen gehen – 1x Woche",
+      target: 1,
+      names: ["Laufen", "Laufen gehen"]
+    },
+    {
+      title: "Duschen",
+      icon: "🚿",
+      goal: "Duschen – 2x Woche",
+      target: 2,
+      names: ["Duschen"]
+    },
+    {
+      title: "Personal Training",
+      icon: "🧑‍🏫",
+      goal: "Personal Training – 1x Woche",
+      target: 1,
+      names: ["Personal Training", "Personaltraining"]
+    }
+  ];
+
+  function normalizeName(value) {
+    return String(value || "")
+      .normalize("NFKC")
+      .replace(
+        /[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\uFE0E\uFE0F\u200D\u20E3]/gu,
+        ""
+      )
+      .replace(/[–—]/g, "-")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLocaleLowerCase("de-DE");
+  }
+
+  const view = document.createElement("section");
+  view.id = "fpWeeklyGoals";
+  view.className = "view";
+  document.getElementById("app").appendChild(view);
+
+  const menuButton = document.createElement("button");
+  menuButton.type = "button";
+  menuButton.dataset.action = "nav";
+  menuButton.dataset.view = view.id;
+  menuButton.textContent = "🎯 Wochenziele";
+  document.querySelector("#drawer nav").appendChild(menuButton);
+
+  let selectedWeek = monday(today());
+  let followCurrentWeek = true;
+
+  function linkedIds(item) {
+    // Eine explizite Mehrfachauswahl hat Vorrang.
+    return Array.isArray(item.goalIds)
+      ? item.goalIds
+      : item.goalId ? [item.goalId] : [];
+  }
+
+  function matches(item, definition, goalId) {
+    const byGoal = goalId && linkedIds(item).includes(goalId);
+    const byName = definition.names.some(
+      name => normalizeName(name) === normalizeName(item.name)
+    );
+    return Boolean(byGoal || byName);
+  }
+
+  function countDone(rows, week) {
+    const end = addDays(week, 7);
+
+    // Dieselbe Durchführung wird höchstens einmal gezählt.
+    return new Set(
+      rows.filter(item =>
+        item.status === "done" &&
+        item.date >= week &&
+        item.date < end
+      ).map(item => item.key)
+    ).size;
+  }
+
+  function shortDate(day) {
+    return displayDate(day).slice(0, 5);
+  }
+
+  function drawWeeklyGoals() {
+    if (!ready || !user) {
+      view.innerHTML =
+        '<h1>🎯 Wochenziele</h1>' +
+        '<p class="muted">Bitte anmelden und Daten laden.</p>';
+      return;
+    }
+
+    const currentWeek = monday(today());
+
+    if (followCurrentWeek || selectedWeek > currentWeek) {
+      selectedWeek = currentWeek;
+    }
+
+    const all = occurrences(today());
+    const historyOpen =
+      view.querySelector(".wg-history")?.open || false;
+
+    const summaries = definitions.map(definition => {
+      const goal = data.goals.find(item =>
+        !item.archived &&
+        normalizeName(item.name) === normalizeName(definition.goal)
+      );
+
+      const related = all.filter(item =>
+        matches(item, definition, goal?.id)
+      );
+
+      const count = countDone(related, selectedWeek);
+
+      // Frühere Wochen ohne jegliche passende Aufgabendaten
+      // werden nicht automatisch als Misserfolge bewertet.
+      const earliest = related.reduce(
+        (result, item) =>
+          !result || item.date < result ? item.date : result,
+        null
+      );
+
+      const firstWeek = earliest ? monday(earliest) : currentWeek;
+
+      const history = Array.from({ length: 8 }, (_, index) => {
+        const week = addDays(currentWeek, (index - 8) * 7);
+        const known = week >= firstWeek;
+        const done = countDone(related, week);
+
+        return {
+          week,
+          known,
+          done,
+          reached: done >= definition.target
+        };
+      });
+
+      const assessed = history.filter(entry => entry.known);
+      const reached = assessed.filter(entry => entry.reached).length;
+
+      return {
+        ...definition,
+        count,
+        history,
+        assessed: assessed.length,
+        reached
+      };
+    });
+
+    const completedGoals = summaries.filter(
+      item => item.count >= item.target
+    ).length;
+
+    view.innerHTML = `
+      <h1>🎯 Wochenziele</h1>
+
+      <div class="wg-toolbar">
+        <div class="actions">
+          <button type="button" data-wg="previous"
+            aria-label="Vorherige Woche">←</button>
+          <button type="button" data-wg="current">Diese Woche</button>
+          <button type="button" data-wg="next"
+            aria-label="Nächste Woche"
+            ${selectedWeek >= currentWeek ? "disabled" : ""}>→</button>
+        </div>
+        <strong>
+          ${esc(displayDate(selectedWeek))}
+          – ${esc(displayDate(addDays(selectedWeek, 6)))}
+        </strong>
+      </div>
+
+      <p class="muted">
+        ${completedGoals} von ${summaries.length} Wochenzielen erreicht
+        · Montag bis Sonntag
+      </p>
+
+      <div class="wg-list">
+        ${summaries.map(item => {
+          const complete = item.count >= item.target;
+          const percent = Math.min(100, item.count / item.target * 100);
+          const past = selectedWeek < currentWeek;
+
+          return `
+            <article class="wg-card ${complete ? "is-complete" : ""}">
+              <div class="wg-heading">
+                <strong>${item.icon} ${esc(item.title)}</strong>
+                <span class="wg-count">
+                  ${complete ? "✓ " : ""}
+                  ${item.count}/${item.target}
+                </span>
+              </div>
+
+              <div class="wg-track" role="progressbar"
+                aria-label="${esc(item.title)}"
+                aria-valuemin="0"
+                aria-valuemax="${item.target}"
+                aria-valuenow="${Math.min(item.count, item.target)}"
+                aria-valuetext="${item.count} von ${item.target} Einheiten">
+                <div class="wg-fill" style="width:${percent}%"></div>
+              </div>
+
+              <div class="wg-caption">
+                ${complete
+                  ? "Wochenziel erreicht"
+                  : past
+                    ? "Wochenziel nicht erreicht"
+                    : `Noch ${item.target - item.count} ${
+                        item.target - item.count === 1
+                          ? "Einheit" : "Einheiten"
+                      }`}
+              </div>
+            </article>
+          `;
+        }).join("")}
+      </div>
+
+      <details class="wg-history" ${historyOpen ? "open" : ""}>
+        <summary>📊 Konstanz · letzte 8 abgeschlossene Wochen</summary>
+        <p class="wg-caption">
+          Grün = erreicht · Rot = nicht erreicht · – = keine frühere
+          Aufgabenbasis. Die laufende Woche zählt noch nicht in die Quote.
+        </p>
+
+        ${summaries.map(item => `
+          <article class="wg-card" style="margin-top:10px">
+            <div class="wg-heading">
+              <strong>${item.icon} ${esc(item.title)}</strong>
+              <span class="wg-caption">
+                ${item.assessed
+                  ? `${item.reached}/${item.assessed} Wochen · ${
+                      Math.round(item.reached / item.assessed * 100)
+                    } %`
+                  : "Noch keine abgeschlossene Woche"}
+              </span>
+            </div>
+
+            <div class="wg-history-grid">
+              ${item.history.map(entry => `
+                <div class="wg-week"
+                  data-result="${
+                    !entry.known ? "unknown" : entry.reached ? "yes" : "no"
+                  }"
+                  title="${
+                    esc(displayDate(entry.week))
+                  } – ${esc(displayDate(addDays(entry.week, 6)))}">
+                  <small>Ab ${esc(shortDate(entry.week))}</small>
+                  <b>${
+                    !entry.known
+                      ? "–"
+                      : `${entry.reached ? "✓" : "✕"} ${
+                          entry.done
+                        }/${item.target}`
+                  }</b>
+                </div>
+              `).join("")}
+            </div>
+          </article>
+        `).join("")}
+      </details>
+
+      <p class="wg-caption" style="margin-top:16px">
+        Gezählt werden abgehakte Aufgaben nach ihrem geplanten Tag
+        in Europe/Berlin. Offene Aufgaben und reine Timerzeit zählen nicht.
+        Wiederöffnen oder Löschen korrigiert die Zahlen automatisch.
+        Mehrere Zielzuordnungen vervielfachen eine Einheit nicht.
+        Historische Wochen werden mit den hier festgelegten Sollwerten
+        ausgewertet.
+      </p>
+    `;
+  }
+
+  view.addEventListener("click", event => {
+    const button = event.target.closest("[data-wg]");
+    if (!button || button.disabled) return;
+
+    const action = button.dataset.wg;
+
+    if (action === "current") {
+      followCurrentWeek = true;
+      selectedWeek = monday(today());
+    } else {
+      followCurrentWeek = false;
+      selectedWeek = addDays(
+        selectedWeek,
+        action === "previous" ? -7 : 7
+      );
+    }
+
+    drawWeeklyGoals();
+  });
+
+  // Bestehende Darstellung und Speicherlogik bleiben zuständig.
+  const previousRender = render;
+
+  render = function(...args) {
+    const result = previousRender.apply(this, args);
+    drawWeeklyGoals();
+    return result;
+  };
+
+  // Auch ohne Neuladen den Wochenwechsel berücksichtigen.
+  let lastDay = today();
+
+  setInterval(() => {
+    const day = today();
+    if (day !== lastDay) {
+      lastDay = day;
+      drawWeeklyGoals();
+    }
+  }, 30000);
+
+  drawWeeklyGoals();
+})();
+</script>
 </body>
 </html>
