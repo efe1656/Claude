@@ -8603,5 +8603,641 @@ body.ch-installed #timerbar {
 })();
 </script>
 <!-- ===== ENDE KOMPAKTE HOMEPAGE ===== -->
+<style id="compact-app-everywhere">
+/* ===== Gesamte App kompakter ===== */
+
+.wrap {
+  max-width: 1100px;
+  padding: 12px 12px 100px;
+}
+
+.topbar {
+  margin-bottom: 10px !important;
+}
+
+h1 {
+  margin: 0 0 12px;
+  font-size: clamp(22px, 4vw, 29px);
+  line-height: 1.15;
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+p {
+  margin-bottom: 9px;
+}
+
+small {
+  line-height: 1.35;
+}
+
+.card {
+  padding: 12px !important;
+  margin-bottom: 10px !important;
+  border-radius: 13px !important;
+}
+
+.grid {
+  gap: 10px;
+}
+
+.flex,
+.actions {
+  gap: 6px;
+}
+
+button {
+  min-height: 36px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+button.icon {
+  min-width: 36px;
+  padding: 6px;
+}
+
+.empty {
+  padding: 10px 0;
+  font-size: 13px;
+}
+
+.progress {
+  height: 5px;
+  margin: 7px 0 4px;
+}
+
+/* ===== Kalender und allgemeine Eintragslisten ===== */
+
+.item {
+  gap: 8px;
+  padding: 9px 0;
+}
+
+.item .title {
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.item .actions {
+  margin-top: 6px;
+  gap: 4px;
+}
+
+.emoji {
+  flex: 0 0 29px;
+  width: 29px;
+  height: 29px;
+  border-radius: 8px;
+  font-size: 19px;
+}
+
+.badge {
+  padding: 2px 5px;
+  margin: 3px 3px 0 0;
+  font-size: 10px;
+}
+
+#calendar > .card .actions {
+  gap: 5px;
+}
+
+#calendar > .card .actions + .actions {
+  margin-top: 8px !important;
+}
+
+#calendarDate,
+#statsDate {
+  min-height: 36px;
+  padding: 6px 8px;
+  max-width: 100%;
+}
+
+/* Kompakte Aufgaben auch im Kalender. */
+#calendarTasks .item.fp-compact-task {
+  gap: 6px !important;
+  padding: 6px 7px !important;
+  margin: 4px 0 !important;
+}
+
+#calendarTasks .fp-compact-task .title {
+  font-size: 13px !important;
+}
+
+#calendarTasks .fp-task-goals,
+#calendarTasks .fp-task-meta,
+#calendarTasks .fp-task-date {
+  font-size: 10px !important;
+  line-height: 1.25 !important;
+}
+
+/* Uhrzeiten bleiben hervorgehoben, ohne hohe Karten. */
+#calendarEvents .fp-event {
+  gap: 2px 8px !important;
+  padding: 7px 0 7px 10px !important;
+}
+
+#calendarEvents .fp-event .fp-event-time {
+  font-size: clamp(16px, 4.5vw, 21px) !important;
+  line-height: 1.15 !important;
+}
+
+#calendarEvents .fp-event .fp-event-name {
+  font-size: 12px !important;
+  line-height: 1.25 !important;
+}
+
+#calendarEvents .fp-event::before {
+  top: 13px !important;
+}
+
+/* ===== Ziele ===== */
+
+#goals > .flex {
+  margin-bottom: 8px;
+}
+
+#goals > .flex h1 {
+  margin: 0;
+}
+
+#goals > p {
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+
+#goalList {
+  gap: 8px;
+}
+
+#goalList > .card {
+  margin-bottom: 0 !important;
+  padding: 10px !important;
+}
+
+#goalList h2 {
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+#goalList small {
+  font-size: 10px;
+}
+
+#goalList p {
+  margin-top: 8px !important;
+  margin-bottom: 7px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+#goalList .actions {
+  gap: 4px;
+}
+
+#goalList .actions button {
+  padding: 5px 8px;
+  font-size: 11px;
+}
+
+/* ===== Statistik ===== */
+
+.metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin: 10px 0;
+}
+
+.metric {
+  min-width: 0;
+  padding: 9px !important;
+  border-radius: 10px;
+}
+
+.metric strong {
+  margin: 4px 0 0;
+  font-size: 22px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.metric small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+#statistics > .card > .actions + .actions {
+  margin-top: 8px !important;
+}
+
+#periodLabel {
+  margin-top: 8px !important;
+  font-size: 12px;
+}
+
+.chart-row {
+  grid-template-columns: 55px minmax(0, 1fr) 55px;
+  gap: 7px;
+  margin: 8px 0;
+  font-size: 11px;
+}
+
+table {
+  font-size: 12px;
+}
+
+th,
+td {
+  padding: 8px 6px;
+}
+
+#statistics > p {
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* Zielstatistik */
+.fp-goal-list {
+  gap: 7px;
+}
+
+.fp-goal-card {
+  padding: 10px !important;
+  border-radius: 11px;
+}
+
+.fp-goal-heading {
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.fp-goal-heading strong {
+  font-size: 13px;
+}
+
+.fp-goal-heading small {
+  font-size: 10px;
+}
+
+.fp-goal-bar {
+  height: 7px;
+}
+
+.fp-goal-counts,
+.fp-goal-footer,
+.fp-legend {
+  gap: 5px 9px;
+  font-size: 10px;
+}
+
+.fp-goal-counts {
+  margin-top: 7px;
+}
+
+.fp-goal-footer {
+  margin-top: 7px;
+  padding-top: 7px;
+}
+
+.fp-goal-metrics {
+  gap: 6px;
+  margin: 9px 0;
+}
+
+.fp-goal-metrics > div {
+  padding: 8px;
+}
+
+.fp-goal-metrics strong {
+  margin-top: 4px;
+  font-size: 17px;
+}
+
+.fp-history-row {
+  gap: 3px 8px;
+  padding: 8px 0;
+}
+
+.fp-history-row strong {
+  font-size: 12px;
+}
+
+.fp-history-row small,
+.fp-history-status,
+.fp-note {
+  font-size: 10px;
+}
+
+/* ===== Alle Eingabeformulare ===== */
+
+dialog {
+  width: min(660px, calc(100vw - 20px));
+  max-height: 92dvh;
+  padding: 15px;
+  border-radius: 15px;
+}
+
+dialog h2 {
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+
+label {
+  margin: 8px 0;
+  font-size: 12px;
+}
+
+input,
+select,
+textarea {
+  min-height: 38px;
+  margin-top: 4px;
+  padding: 7px 9px;
+  border-radius: 8px;
+
+  /* Verhindert automatisches Hineinzoomen auf dem iPhone. */
+  font-size: 16px;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  min-height: 0;
+}
+
+textarea {
+  min-height: 65px;
+}
+
+.form-row {
+  gap: 9px;
+}
+
+.weekdays {
+  gap: 4px;
+}
+
+.weekdays label {
+  padding: 6px;
+  margin: 2px 0;
+}
+
+.dialog-actions {
+  gap: 6px;
+  margin-top: 12px;
+}
+
+#formError:empty {
+  display: none;
+}
+
+/* Mehrfach-Zielauswahl */
+#fpGoalAssignment {
+  margin-top: 9px;
+  padding: 9px;
+  border-radius: 10px;
+}
+
+#fpGoalAssignment h3 {
+  margin-bottom: 5px;
+  font-size: 13px;
+}
+
+.fp-goal-options {
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.fp-goal-options label {
+  min-height: 36px;
+  padding: 6px;
+  font-size: 11px;
+}
+
+#fpApplySeriesLabel {
+  margin-bottom: 0;
+  font-size: 11px;
+}
+
+/* ===== Mehrere Aufgaben hinzufügen ===== */
+
+#fpBatch {
+  padding: 12px;
+  border-radius: 15px;
+}
+
+#fpBatch h2 {
+  font-size: 18px;
+}
+
+#fpBatch p {
+  margin: 7px 0;
+  font-size: 11px;
+}
+
+#fpBatch .fb-head,
+#fpBatch .fb-tools {
+  gap: 6px;
+}
+
+#fpBatch textarea {
+  min-height: 100px;
+  margin: 7px 0;
+}
+
+#fpBatch input,
+#fpBatch select,
+#fpBatch textarea {
+  padding: 7px;
+  font-size: 16px;
+}
+
+#fpBatch button {
+  min-height: 36px;
+  padding: 6px 9px;
+  font-size: 12px;
+}
+
+#fpBatch .fb-row {
+  padding: 8px;
+  margin: 7px 0;
+  border-radius: 10px;
+}
+
+#fpBatch .fb-grid {
+  gap: 6px;
+  margin-top: 6px;
+}
+
+#fpBatch .fb-goals {
+  gap: 5px;
+  margin-top: 6px;
+}
+
+#fpBatch .fb-check {
+  min-height: 30px;
+  margin: 2px 0;
+  font-size: 11px;
+}
+
+#fpBatch details {
+  margin-top: 6px;
+}
+
+#fpBatch summary {
+  font-size: 12px;
+}
+
+#fpBatch .fb-footer {
+  bottom: -12px;
+  padding: 8px 0;
+}
+
+/* ===== Menü und Verwaltung ===== */
+
+#drawer {
+  width: min(285px, 86vw);
+  padding: 18px;
+}
+
+#drawer nav {
+  gap: 6px;
+  margin-top: 20px;
+}
+
+#drawer nav button {
+  padding: 10px;
+  font-size: 13px;
+}
+
+.drawer-note {
+  margin-top: 18px;
+  font-size: 12px;
+}
+
+#seriesList .item,
+.fp-manage-list .item {
+  padding: 7px 0;
+  font-size: 12px;
+}
+
+/* ===== Mobile Anordnung ===== */
+
+@media (max-width: 720px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  /* Kurze Felder bleiben nebeneinander.
+     Titel, Notizen und längere Felder behalten ihre volle Breite. */
+  #editor .form-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  #statistics .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  #statistics .metric strong {
+    font-size: 19px;
+  }
+
+  /* Jede Aufgabe in der Statistik kompakt darstellen. */
+  #taskStats tr {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+    padding: 9px;
+    margin-bottom: 6px;
+    border-radius: 10px;
+  }
+
+  #taskStats td:first-child {
+    grid-column: 1 / -1;
+    padding-bottom: 6px;
+    font-size: 12px;
+  }
+
+  #taskStats td:nth-child(2),
+  #taskStats td:nth-child(3),
+  #taskStats td:nth-child(4) {
+    font-size: 14px;
+  }
+
+  #taskStats td:not(:first-child)::before {
+    margin-bottom: 3px;
+    font-size: 9px;
+  }
+
+  #taskStats td:nth-child(5) {
+    grid-column: auto;
+    display: block;
+    padding: 0;
+    border: 0;
+    font-size: 11px;
+  }
+
+  #taskStats td:nth-child(5)::before {
+    content: "Zeit";
+    font-size: 9px;
+  }
+
+  .fp-goal-options,
+  #fpBatch .fb-goals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Auf ausreichend breiten Handys Ziele nebeneinander. */
+@media (min-width: 390px) and (max-width: 720px) {
+  #goalList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #goalList .card > .flex {
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  #goalList .emoji {
+    flex-basis: 23px;
+    width: 23px;
+    height: 25px;
+    font-size: 17px;
+  }
+
+  #goalList h2 {
+    font-size: 13px;
+  }
+}
+
+/* Kleine Displays: nichts abschneiden oder unlesbar quetschen. */
+@media (max-width: 359px) {
+  #editor .form-row,
+  .fp-goal-options,
+  #fpBatch .fb-goals {
+    grid-template-columns: 1fr;
+  }
+
+  #taskStats tr {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #taskStats td:nth-child(5) {
+    grid-column: 1 / -1;
+  }
+}
+</style>
 </body>
 </html>
