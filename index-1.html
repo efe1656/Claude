@@ -7492,5 +7492,1116 @@ article.item:has(.fp-water) {
   drawWeeklyGoals();
 })();
 </script>
+<!-- ===== KOMPAKTE HOMEPAGE ===== -->
+<style id="compact-home-final-style">
+:root {
+  --ch-bg: #101112;
+  --ch-panel: #1b1d1f;
+  --ch-line: #343638;
+  --ch-text: #f5f5f5;
+  --ch-muted: #a4a7aa;
+  --ch-orange: #ff941f;
+  --ch-green: #63dc94;
+  --ch-red: #f17b83;
+}
+
+/* Alter Name und Motivation entfallen. */
+.topbar .brand {
+  display: none !important;
+}
+
+.topbar {
+  max-width: 760px;
+  margin: 0 auto 10px !important;
+  gap: 10px;
+}
+
+#todayLabel {
+  flex: 1;
+  color: var(--ch-text);
+  font-size: 14px !important;
+  font-weight: 650;
+}
+
+#menuButton {
+  padding: 7px 10px;
+}
+
+#home > :not(#fpModernHome) {
+  display: none !important;
+}
+
+#fpModernHome {
+  max-width: 760px;
+  margin: auto;
+  padding: 0 0 12px !important;
+  color: var(--ch-text);
+}
+
+#fpModernHome * {
+  box-sizing: border-box;
+}
+
+#fpModernHome button {
+  touch-action: manipulation;
+}
+
+/* Fortschritt: eine flache horizontale Leiste. */
+.ch-summary {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 100px;
+  align-items: center;
+  gap: 10px;
+  min-height: 66px;
+  padding: 9px 10px;
+  margin-bottom: 12px;
+  background: var(--ch-panel);
+  border: 1px solid var(--ch-line);
+  border-radius: 12px;
+}
+
+.ch-ring {
+  position: relative;
+  width: 46px;
+  height: 46px;
+}
+
+.ch-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ch-ring span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.ch-summary-text {
+  min-width: 0;
+}
+
+.ch-summary-text strong {
+  display: block;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.ch-summary-text small {
+  display: block;
+  margin-top: 3px;
+  color: var(--ch-muted);
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.ch-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.ch-week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.ch-week-track {
+  display: flex;
+  align-items: end;
+  width: 100%;
+  height: 25px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #303234;
+}
+
+.ch-week-fill {
+  width: 100%;
+  background: var(--ch-orange);
+  border-radius: 3px;
+}
+
+.ch-week-day small {
+  font-size: 8px;
+  color: var(--ch-muted);
+}
+
+.ch-week-day.is-today small {
+  color: var(--ch-orange);
+}
+
+/* Kleine Überschriften und Aktionen. */
+.ch-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 12px 0 7px;
+}
+
+.ch-section-head h2 {
+  margin: 0;
+  font-size: 18px !important;
+  letter-spacing: -.3px;
+}
+
+#fpModernHome .ch-add {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+#fpModernHome .ch-add button {
+  min-height: 34px;
+  padding: 6px 9px !important;
+  margin: 0;
+  border: 1px solid #525557;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ch-text);
+  font-size: 11px !important;
+  font-weight: 650;
+}
+
+#fpModernHome .ch-add button[data-action="new-task"],
+#fpModernHome .ch-add button[data-action="new-event"] {
+  background: var(--ch-orange);
+  border-color: var(--ch-orange);
+  color: #17120c;
+}
+
+/* Aufgaben: Emoji, Text, Bedienung nebeneinander. */
+#fpModernHome article.ch-task {
+  display: grid !important;
+  grid-template-columns: 25px minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-height: 48px;
+  padding: 7px 9px !important;
+  margin: 0 0 5px !important;
+  border: 1px solid var(--ch-line) !important;
+  border-radius: 10px !important;
+  background: var(--ch-panel) !important;
+}
+
+#fpModernHome .ch-task > .emoji {
+  display: grid !important;
+  place-items: center;
+  width: 25px !important;
+  height: 28px !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  font-size: 20px !important;
+}
+
+#fpModernHome .ch-task > .body {
+  display: block !important;
+  min-width: 0 !important;
+}
+
+#fpModernHome .ch-task .title {
+  margin: 0 !important;
+  font-size: 14px !important;
+  font-weight: 650 !important;
+  line-height: 1.25 !important;
+  overflow-wrap: anywhere;
+}
+
+#fpModernHome .ch-task .fp-task-goals {
+  display: block !important;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+  font-size: 10px !important;
+  line-height: 1.3;
+  color: var(--ch-muted);
+}
+
+#fpModernHome .ch-task .fp-task-date,
+#fpModernHome .ch-task .fp-task-meta,
+#fpModernHome .ch-task .badge {
+  display: none !important;
+}
+
+/* Direkt sichtbar: Play, leerer Kreis, Menü. */
+.ch-controls {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+#fpModernHome .ch-controls > button,
+#fpModernHome .ch-more > summary {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 38px;
+  min-width: 34px;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 8px;
+  background: transparent !important;
+  color: var(--ch-text) !important;
+  font-size: 17px !important;
+  cursor: pointer;
+}
+
+#fpModernHome .ch-controls > button[data-action="done"]::before {
+  content: "";
+  display: block;
+  width: 23px;
+  height: 23px;
+  border: 1.7px solid #e8eaec;
+  border-radius: 50%;
+}
+
+#fpModernHome .ch-controls > button[data-action="done"]:hover::before {
+  border-color: var(--ch-green);
+  background: #63dc9418;
+}
+
+.ch-more {
+  position: relative;
+  margin: 0;
+}
+
+.ch-more > summary {
+  list-style: none;
+  user-select: none;
+}
+
+.ch-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ch-menu {
+  position: absolute;
+  top: 38px;
+  right: 0;
+  z-index: 25;
+  display: grid;
+  gap: 4px;
+  width: 190px;
+  padding: 6px;
+  border: 1px solid #4d5155;
+  border-radius: 11px;
+  background: #222528;
+  box-shadow: 0 10px 30px #0008;
+}
+
+#fpModernHome .ch-menu button {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px !important;
+  margin: 0 !important;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  text-align: left;
+  font-size: 12px;
+}
+
+#fpModernHome .ch-menu [data-action="missed"] {
+  color: var(--ch-red);
+}
+
+/* Abgeschlossene Bereiche: standardmäßig eingeklappt. */
+.ch-outcomes {
+  margin: 7px 0;
+  border: 1px solid var(--ch-line);
+  border-radius: 10px;
+  background: #191b1d;
+}
+
+.ch-outcomes > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 7px 10px;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.ch-outcomes > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ch-outcomes > summary::after {
+  content: "⌄";
+  margin-left: auto;
+  color: var(--ch-muted);
+}
+
+.ch-outcomes[open] > summary::after {
+  content: "⌃";
+}
+
+.ch-status {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  font-size: 14px;
+}
+
+.ch-status.good {
+  color: #101a13;
+  background: var(--ch-green);
+}
+
+.ch-status.bad {
+  color: #281014;
+  background: var(--ch-red);
+}
+
+.ch-outcome-list {
+  padding: 0 6px 5px;
+}
+
+#fpModernHome .ch-task[data-task-status="done"] {
+  background: #16271e !important;
+  border-color: #315940 !important;
+}
+
+#fpModernHome .ch-task[data-task-status="missed"] {
+  background: #2b1b20 !important;
+  border-color: #623640 !important;
+}
+
+/* Wasser bleibt innerhalb seiner Aufgabe bedienbar. */
+#fpModernHome .ch-task > .fp-water {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 3px 0 0;
+}
+
+#fpModernHome .fp-water-value {
+  font-size: 12px;
+}
+
+/* Termine: Zeit und Name nebeneinander. */
+#fpModernHome .ch-event {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  margin-bottom: 5px;
+  padding: 7px 9px;
+  border: 1px solid var(--ch-line);
+  border-radius: 10px;
+  background: var(--ch-panel);
+}
+
+.ch-event-time {
+  max-width: 155px;
+  font-size: 15px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.ch-event-name {
+  font-size: 12px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* Dezente Wochenziele. */
+.ch-goals {
+  margin-top: 12px;
+  padding: 9px 10px;
+  border: 1px solid var(--ch-line);
+  border-radius: 10px;
+  background: #191b1d;
+}
+
+.ch-goals > summary {
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.ch-goal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  margin-top: 10px;
+}
+
+.ch-goal-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.ch-goal-track {
+  height: 4px;
+  margin-top: 5px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #343638;
+}
+
+.ch-goal-track > div {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ch-orange);
+}
+
+.ch-goal-complete .ch-goal-track > div {
+  background: var(--ch-green);
+}
+
+.ch-empty {
+  padding: 10px 2px;
+  color: var(--ch-muted);
+  font-size: 12px;
+}
+
+/* Navigation unten, bestehende Navigation wird weiterverwendet. */
+#compactBottomNav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 32;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: min(760px, 100%);
+  padding: 6px 7px calc(6px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--ch-line);
+  background: #111315f5;
+}
+
+#compactBottomNav button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-height: 44px;
+  padding: 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #a7aaad;
+  font-size: 10px;
+}
+
+#compactBottomNav button span {
+  font-size: 18px;
+}
+
+#compactBottomNav button.active {
+  color: var(--ch-orange);
+  background: #ff941f0b;
+}
+
+body.ch-installed .wrap {
+  padding-bottom: 95px !important;
+}
+
+body.ch-installed.has-active-timer .wrap {
+  padding-bottom: 190px !important;
+}
+
+body.ch-installed #timerbar {
+  bottom: calc(70px + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 380px) {
+  .ch-summary {
+    grid-template-columns: 42px minmax(0, 1fr) 76px;
+    gap: 7px;
+    padding: 8px;
+  }
+
+  .ch-summary-text strong {
+    font-size: 12px;
+  }
+
+  #fpModernHome .ch-add button {
+    padding: 6px 7px !important;
+    font-size: 10px !important;
+  }
+
+  #fpModernHome .ch-task .title {
+    font-size: 13px !important;
+  }
+
+  .ch-controls {
+    gap: 0;
+  }
+
+  #fpModernHome .ch-controls > button,
+  #fpModernHome .ch-more > summary {
+    width: 31px;
+    min-width: 31px;
+  }
+
+  .ch-event-time {
+    font-size: 13px;
+    max-width: 130px;
+  }
+}
+</style>
+
+<script>
+(() => {
+  "use strict";
+
+  if (window.compactHomeFinalInstalled) return;
+
+  if (
+    typeof render !== "function" ||
+    typeof occurrences !== "function" ||
+    typeof taskRow !== "function" ||
+    typeof eventRows !== "function"
+  ) {
+    console.error("Der FokusPlan-Hauptcode muss vor diesem Zusatz stehen.");
+    return;
+  }
+
+  window.compactHomeFinalInstalled = true;
+  document.body.classList.add("ch-installed");
+
+  const byId = id => document.getElementById(id);
+
+  /*
+   * 1. Vergangene offene Aufgaben als nicht geschafft bewerten.
+   *
+   * Die Bewertung erfolgt auf einer Kopie für die Anzeige und Statistik.
+   * Es gibt keine nächtliche Massenänderung der gespeicherten Daten.
+   * Tatsächlich erledigte Aufgaben bleiben erledigt.
+   * Laufende Timer sind ausgenommen.
+   */
+  const previousOccurrences = occurrences;
+
+  occurrences = function(until = today(), source = data) {
+    const currentDay = today();
+    const timer = source.focusV2?.timer;
+
+    return previousOccurrences(until, source).map(original => {
+      const running =
+        timer?.key === original.key &&
+        timer.startedAt !== null;
+
+      if (
+        original.status === "open" &&
+        original.date < currentDay &&
+        !running
+      ) {
+        return { ...original, status: "missed" };
+      }
+
+      return original;
+    });
+  };
+
+  /*
+   * 2. Bestehende Buttons weiterverwenden.
+   * data-action und data-id bleiben unverändert.
+   */
+  function moreMenu(buttons) {
+    if (!buttons.length) return "";
+
+    return `
+      <details class="ch-more">
+        <summary aria-label="Weitere Aktionen">•••</summary>
+        <div class="ch-menu">
+          ${buttons.map(button => button.outerHTML).join("")}
+        </div>
+      </details>
+    `;
+  }
+
+  function compactTask(item) {
+    const template = document.createElement("template");
+    template.innerHTML = taskRow(item);
+
+    const article = template.content.querySelector("article");
+    if (!article) return "";
+
+    article.className = "item ch-task";
+    article.dataset.taskStatus = item.status;
+
+    const actions = article.querySelector(".actions");
+
+    if (actions) {
+      const direct = [];
+      const more = [];
+
+      const labels = {
+        missed: "✕ Nicht geschafft",
+        "edit-task": "✎ Bearbeiten",
+        "cancel-task": "Löschen",
+        reopen: "↩ Wieder öffnen",
+        "move-today": "Auf heute verschieben"
+      };
+
+      for (const button of actions.querySelectorAll("button")) {
+        const action = button.dataset.action;
+        button.type = "button";
+
+        if (action === "done") {
+          button.textContent = "";
+          button.setAttribute("aria-label", "Aufgabe erledigen");
+          button.title = "Aufgabe erledigen";
+          direct.push(button);
+        } else if (action === "start" || action === "timer-toggle") {
+          button.textContent =
+            action === "timer-toggle" &&
+            data.focusV2.timer?.startedAt != null
+              ? "Ⅱ"
+              : "▷";
+
+          direct.push(button);
+        } else {
+          button.textContent = labels[action] || button.textContent;
+          more.push(button);
+        }
+      }
+
+      const controls = document.createElement("div");
+      controls.className = "ch-controls";
+      controls.innerHTML =
+        direct.map(button => button.outerHTML).join("") +
+        moreMenu(more);
+
+      actions.remove();
+      article.appendChild(controls);
+    }
+
+    /* Wasser braucht die gesamte Zeilenbreite. */
+    const water = article.querySelector(".fp-water");
+    if (water) article.appendChild(water);
+
+    return article.outerHTML;
+  }
+
+  function compactEvents(day) {
+    const template = document.createElement("template");
+    template.innerHTML = eventRows(day);
+
+    const articles = [...template.content.querySelectorAll("article")];
+
+    if (!articles.length) {
+      return '<div class="ch-empty">Heute keine Termine.</div>';
+    }
+
+    return articles.map(article => {
+      const time = article.querySelector(".fp-event-time, .badge");
+      const name = article.querySelector(".fp-event-name, .title");
+
+      const buttons = [
+        ...article.querySelectorAll(".actions button")
+      ];
+
+      for (const button of buttons) {
+        button.type = "button";
+        button.textContent =
+          button.dataset.action === "edit-event"
+            ? "✎ Bearbeiten"
+            : "Löschen";
+      }
+
+      return `
+        <article class="ch-event">
+          <div class="ch-event-time">
+            ${esc(time?.textContent.trim() || "")}
+          </div>
+          <div class="ch-event-name">
+            ${esc(name?.textContent.trim() || "")}
+          </div>
+          ${moreMenu(buttons)}
+        </article>
+      `;
+    }).join("");
+  }
+
+  function summaryMarkup(rows, day) {
+    const todays = rows.filter(item => item.date === day);
+    const total = todays.length;
+    const done = todays.filter(item => item.status === "done").length;
+    const missed = todays.filter(item => item.status === "missed").length;
+    const open = todays.filter(item => item.status === "open").length;
+
+    const exact = total ? done / total * 100 : 0;
+    const percent =
+      total && done === total ? 100 : Math.min(99, Math.round(exact));
+
+    const start = monday(day);
+    const letters = ["M", "D", "M", "D", "F", "S", "S"];
+
+    const bars = letters.map((letter, index) => {
+      const date = addDays(start, index);
+      const future = date > day;
+      const entries = rows.filter(item => item.date === date);
+      const finished = entries.filter(item => item.status === "done").length;
+      const value = entries.length ? finished / entries.length * 100 : 0;
+
+      const label = future
+        ? `${displayDate(date)}: noch bevorstehend`
+        : `${displayDate(date)}: ${finished} von ${entries.length} erledigt`;
+
+      return `
+        <div class="ch-week-day ${date === day ? "is-today" : ""}"
+          title="${esc(label)}" aria-label="${esc(label)}">
+          <div class="ch-week-track">
+            <div class="ch-week-fill"
+              style="height:${future ? 0 : value}%"></div>
+          </div>
+          <small>${letter}</small>
+        </div>
+      `;
+    }).join("");
+
+    return `
+      <section class="ch-summary" aria-label="Dein Tagesfortschritt">
+        <div class="ch-ring" role="progressbar"
+          aria-label="Heute erledigt"
+          aria-valuemin="0" aria-valuemax="100"
+          aria-valuenow="${percent}"
+          aria-valuetext="${done} von ${total} erledigt">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="24" r="20"
+              fill="none" stroke="#393c3f" stroke-width="5"></circle>
+            <circle cx="24" cy="24" r="20"
+              fill="none" stroke="#ff941f" stroke-width="5"
+              stroke-linecap="round" pathLength="100"
+              stroke-dasharray="${exact} ${100 - exact}"
+              style="${exact === 0 ? "visibility:hidden" : ""}"></circle>
+          </svg>
+          <span>${percent}%</span>
+        </div>
+
+        <div class="ch-summary-text">
+          <strong>${done} von ${total} erledigt</strong>
+          <small>
+            ${open} offen${missed ? ` · ${missed} nicht geschafft` : ""}
+          </small>
+        </div>
+
+        <div class="ch-week" aria-label="Diese Woche">${bars}</div>
+      </section>
+    `;
+  }
+
+  function outcomeMarkup(items, status, expanded) {
+    if (!items.length) return "";
+
+    const done = status === "done";
+
+    return `
+      <details class="ch-outcomes" data-outcome="${status}"
+        ${expanded ? "open" : ""}>
+        <summary>
+          <span class="ch-status ${done ? "good" : "bad"}"
+            aria-hidden="true">${done ? "✓" : "✕"}</span>
+          ${items.length} ${done ? "erledigt" : "nicht geschafft"}
+        </summary>
+        <div class="ch-outcome-list">
+          ${items.map(compactTask).join("")}
+        </div>
+      </details>
+    `;
+  }
+
+  /*
+   * Wochenziele: echte erledigte Durchführungen dieser Woche zählen.
+   * Keine Änderungen an den gespeicherten Zielen.
+   */
+  function weeklyGoalsMarkup(rows, day, expanded) {
+    const start = monday(day);
+
+    const normalizeName = name => String(name || "")
+      .normalize("NFKC")
+      .toLocaleLowerCase("de-DE")
+      .trim()
+      .replace(/\s+/g, " ");
+
+    const definitions = [
+      { name: "Gym", target: 4, matches: ["gym"] },
+      { name: "Laufen", target: 1, matches: ["laufen", "laufen gehen"] },
+      { name: "Duschen", target: 2, matches: ["duschen"] },
+      {
+        name: "Personal Training",
+        target: 1,
+        matches: ["personal training"]
+      }
+    ];
+
+    const completed = rows.filter(item =>
+      item.date >= start &&
+      item.date <= day &&
+      item.status === "done"
+    );
+
+    return `
+      <details class="ch-goals" ${expanded ? "open" : ""}>
+        <summary>Wochenziele</summary>
+        <div class="ch-goal-grid">
+          ${definitions.map(goal => {
+            const count = completed.filter(item =>
+              goal.matches.includes(normalizeName(item.name))
+            ).length;
+
+            const width = Math.min(100, count / goal.target * 100);
+
+            return `
+              <div class="${count >= goal.target ? "ch-goal-complete" : ""}">
+                <div class="ch-goal-top">
+                  <span>${esc(goal.name)}</span>
+                  <strong>${count}/${goal.target}</strong>
+                </div>
+                <div class="ch-goal-track"
+                  role="progressbar"
+                  aria-label="${esc(goal.name)}"
+                  aria-valuemin="0"
+                  aria-valuemax="${goal.target}"
+                  aria-valuenow="${Math.min(count, goal.target)}"
+                  aria-valuetext="${count} von ${goal.target} Einheiten">
+                  <div style="width:${width}%"></div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </details>
+    `;
+  }
+
+  function installBottomNav() {
+    if (byId("compactBottomNav")) return;
+
+    const nav = document.createElement("nav");
+    nav.id = "compactBottomNav";
+    nav.setAttribute("aria-label", "Ansichten");
+
+    const entries = [
+      ["home", "⌂", "Heute"],
+      ["calendar", "▦", "Kalender"],
+      ["goals", "◎", "Ziele"],
+      ["statistics", "▥", "Statistik"]
+    ];
+
+    nav.innerHTML = entries.map(([view, icon, name]) => `
+      <button type="button" data-action="nav" data-view="${view}">
+        <span aria-hidden="true">${icon}</span>
+        ${name}
+      </button>
+    `).join("");
+
+    document.body.appendChild(nav);
+  }
+
+  function drawCompactHome() {
+    let host = byId("fpModernHome");
+
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "fpModernHome";
+      byId("home").prepend(host);
+    }
+
+    if (!ready || !user) {
+      host.innerHTML = "";
+      return;
+    }
+
+    const day = today();
+    const rows = occurrences(day);
+    const todays = rows.filter(item => item.date === day);
+
+    const open = todays.filter(item => item.status === "open");
+    const done = todays.filter(item => item.status === "done");
+    const missed = todays.filter(item => item.status === "missed");
+
+    const management = byId("seriesList")?.innerHTML || "";
+
+    host.innerHTML = `
+      ${summaryMarkup(rows, day)}
+
+      <div class="ch-section-head">
+        <h2>Heute</h2>
+        <div class="ch-add">
+          <button type="button" data-action="new-task">＋ Aufgabe</button>
+        </div>
+      </div>
+
+      <section aria-label="Heutige offene Aufgaben">
+        ${open.length
+          ? open.map(compactTask).join("")
+          : '<div class="ch-empty">Keine offenen Aufgaben für heute.</div>'}
+      </section>
+
+      ${outcomeMarkup(done, "done", viewState.done)}
+      ${outcomeMarkup(missed, "missed", viewState.missed)}
+
+      <div class="ch-section-head">
+        <h2>Termine</h2>
+        <div class="ch-add">
+          <button type="button" data-action="new-event"
+            aria-label="Termin hinzufügen">＋</button>
+        </div>
+      </div>
+
+      <section aria-label="Heutige Termine">
+        ${compactEvents(day)}
+      </section>
+
+      ${weeklyGoalsMarkup(rows, day, viewState.goals)}
+
+      <details class="fp-manage" ${viewState.manage ? "open" : ""}>
+        <summary>Einträge verwalten</summary>
+        <div class="fp-manage-list">${management}</div>
+      </details>
+    `;
+
+    /*
+     * Der bestehende Sammelerfassungs-Zusatz erkennt den Button
+     * „＋ Aufgabe“ und fügt „＋ Mehrere Aufgaben“ selbst hinzu.
+     * Seine vorhandene Speicherfunktion bleibt zuständig.
+     */
+    for (const button of byId("compactBottomNav").querySelectorAll("button")) {
+      const selected = button.dataset.view === currentView;
+      button.classList.toggle("active", selected);
+
+      if (selected) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    }
+
+    byId("todayLabel").textContent =
+      dateUTC(day).toLocaleDateString("de-DE", {
+        timeZone: "UTC",
+        weekday: "short",
+        day: "numeric",
+        month: "long"
+      });
+  }
+
+  const viewState = {
+    done: false,
+    missed: false,
+    goals: true,
+    manage: false
+  };
+
+  function rememberExpandedSections() {
+    const host = byId("fpModernHome");
+    if (!host) return;
+
+    const done = host.querySelector('[data-outcome="done"]');
+    const missed = host.querySelector('[data-outcome="missed"]');
+    const goals = host.querySelector(".ch-goals");
+    const manage = host.querySelector(".fp-manage");
+
+    if (done) viewState.done = done.open;
+    if (missed) viewState.missed = missed.open;
+    if (goals) viewState.goals = goals.open;
+    if (manage) viewState.manage = manage.open;
+  }
+
+  installBottomNav();
+
+  /*
+   * Erst bestehende Berechnungen ausführen, anschließend
+   * die neue Homepage mit den aktuellen Daten darstellen.
+   */
+  const previousRender = render;
+
+  render = function(...args) {
+    rememberExpandedSections();
+    const result = previousRender.apply(this, args);
+    drawCompactHome();
+    return result;
+  };
+
+  /*
+   * Kurze grüne/rote Rückmeldung nur nach bestätigtem Speichern.
+   * Danach steht die Aufgabe im entsprechenden eingeklappten Bereich.
+   */
+  if (typeof setStatus === "function") {
+    const previousSetStatus = setStatus;
+
+    setStatus = async function(key, status) {
+      await previousSetStatus(key, status);
+
+      const record = data.focusV2?.records?.[key];
+
+      if (!ready || record?.status !== status) return;
+
+      if (status === "done" || status === "missed") {
+        toast(status === "done" ? "✓ Geschafft" : "✕ Nicht geschafft");
+
+        const message = byId("toast");
+        message.style.background =
+          status === "done" ? "#163d27" : "#46232c";
+        message.style.borderColor =
+          status === "done" ? "#63dc94" : "#f17b83";
+        message.style.color = "#fff";
+
+        setTimeout(() => {
+          message.style.removeProperty("background");
+          message.style.removeProperty("border-color");
+          message.style.removeProperty("color");
+        }, 5000);
+      }
+    };
+  }
+
+  /* Aktionsmenüs nach einer Auswahl oder Klick außerhalb schließen. */
+  document.addEventListener("click", event => {
+    document.querySelectorAll("#fpModernHome .ch-more[open]")
+      .forEach(menu => {
+        if (
+          !menu.contains(event.target) ||
+          event.target.closest("button[data-action]")
+        ) {
+          menu.open = false;
+        }
+      });
+  });
+
+  /*
+   * Datum wechseln, ohne einen laufenden Speichervorgang
+   * oder geöffnete Eingabeformulare zu unterbrechen.
+   */
+  let displayedDay = today();
+
+  setInterval(() => {
+    const day = today();
+
+    const editing =
+      document.querySelector("dialog[open]") ||
+      ["INPUT", "TEXTAREA", "SELECT"]
+        .includes(document.activeElement?.tagName);
+
+    if (day !== displayedDay && ready && !busy && !editing) {
+      displayedDay = day;
+      render();
+    }
+  }, 30000);
+
+  render();
+})();
+</script>
+<!-- ===== ENDE KOMPAKTE HOMEPAGE ===== -->
 </body>
 </html>
