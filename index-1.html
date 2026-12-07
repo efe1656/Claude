@@ -9239,5 +9239,646 @@ textarea {
   }
 }
 </style>
+<!-- ===== Neue kompakte Homepage ===== -->
+<style id="efe-final-home-style">
+:root {
+  --efe-bg: #090e13;
+  --efe-panel: #13191e;
+  --efe-border: #30383f;
+  --efe-muted: #a0a9b2;
+  --efe-orange: #ff9a17;
+}
+
+/* Geräteabstände berücksichtigen */
+body {
+  background: var(--efe-bg) !important;
+}
+
+.wrap {
+  padding-top: max(10px, env(safe-area-inset-top, 0px)) !important;
+  padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* Ursprüngliche Elemente bleiben für vorhandene Funktionen erhalten. */
+body.efe-home-active .topbar,
+#home > :not(#efeFinalHome) {
+  display: none !important;
+}
+
+#home > #efeFinalHome {
+  display: block !important;
+}
+
+#efeFinalHome {
+  max-width: 760px;
+  margin: 0 auto;
+  color: #f3f5f7;
+}
+
+#efeFinalHome *,
+#efeFinalNav * {
+  box-sizing: border-box;
+}
+
+#efeFinalHome button,
+#efeFinalHome summary,
+#efeFinalNav button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#efeFinalHome button:focus-visible,
+#efeFinalHome summary:focus-visible,
+#efeFinalNav button:focus-visible {
+  outline: 2px solid var(--efe-orange);
+  outline-offset: 3px;
+}
+
+/* Kopfbereich */
+.efe-header {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 58px 25px;
+  align-items: center;
+  gap: 9px;
+  min-height: 76px;
+  padding: 5px 0 11px;
+}
+
+#efeFinalHome .efe-menu {
+  width: 42px;
+  height: 44px;
+  padding: 0;
+  border-radius: 12px;
+  font-size: 22px;
+  background: #192127;
+}
+
+.efe-week {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.efe-date {
+  color: var(--efe-muted);
+  font-size: 10px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.efe-week-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+  gap: 4px;
+  height: 43px;
+  min-width: 0;
+}
+
+.efe-day {
+  display: grid;
+  grid-template-rows: 29px 11px;
+  gap: 3px;
+  justify-items: center;
+  min-width: 0;
+}
+
+.efe-day-track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  max-width: 10px;
+  border-radius: 5px;
+  background: #ffffff05;
+}
+
+.efe-day-fill {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 5px;
+  background: linear-gradient(#ffab2d, #bb7013);
+}
+
+.efe-day small {
+  font-size: 9px;
+  line-height: 11px;
+  color: #9da6ad;
+}
+
+.efe-day.is-today small {
+  color: var(--efe-orange);
+  font-weight: 800;
+}
+
+.efe-ring {
+  position: relative;
+  width: 58px;
+  height: 58px;
+}
+
+.efe-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.efe-ring circle {
+  fill: none;
+  stroke-width: 7;
+}
+
+.efe-ring-track {
+  stroke: #353a3e;
+}
+
+.efe-ring-value {
+  stroke: var(--efe-orange);
+  stroke-linecap: round;
+}
+
+.efe-ring strong {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  letter-spacing: -.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+#efeFinalHome #connectionButton {
+  width: 25px;
+  min-width: 25px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Karten */
+.efe-panel {
+  margin: 0 0 10px;
+  border: 1px solid var(--efe-border);
+  border-radius: 17px;
+  overflow: visible;
+  background: linear-gradient(135deg, #171d22, #10161b);
+}
+
+.efe-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 47px;
+  padding: 4px 11px;
+}
+
+.efe-section-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -.3px;
+}
+
+.efe-count {
+  min-width: 25px;
+  padding: 3px 7px;
+  border-radius: 10px;
+  background: #ff98171c;
+  color: #ffc46e;
+  font-size: 12px;
+  font-weight: 650;
+  text-align: center;
+}
+
+.efe-create {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+
+#efeFinalHome .efe-create button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 22px;
+}
+
+#efeFinalHome .efe-create .efe-add {
+  width: 34px;
+  height: 34px;
+  margin: 3px;
+  border-radius: 50%;
+  color: #17120a;
+  background: var(--efe-orange);
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.efe-bulk svg {
+  width: 25px;
+  height: 25px;
+}
+
+/* Aufgaben: große Trefferflächen, schlanke Symbole */
+.efe-task-list {
+  padding: 0 5px 5px;
+}
+
+.efe-task {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  min-height: 49px;
+  padding: 2px 3px 2px 7px;
+  border-top: 1px solid #ffffff0b;
+}
+
+.efe-task-icon {
+  font-size: 21px;
+  line-height: 1;
+  text-align: center;
+}
+
+.efe-task-name {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.efe-task-controls {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+#efeFinalHome .efe-task-controls > button,
+#efeFinalHome .efe-more > summary {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #f0f3f5;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+#efeFinalHome .efe-task-controls > button:hover,
+#efeFinalHome .efe-more > summary:hover {
+  background: #ffffff08;
+}
+
+/* Sichtbarer Kreis klein; gesamte 44px-Fläche klickbar */
+#efeFinalHome .efe-task-controls button[data-action="done"] {
+  font-size: 0;
+}
+
+#efeFinalHome .efe-task-controls button[data-action="done"]::before {
+  content: "";
+  width: 25px;
+  height: 25px;
+  border: 2px solid #e8edf0;
+  border-radius: 50%;
+}
+
+.efe-more {
+  position: relative;
+}
+
+.efe-more > summary {
+  list-style: none;
+  letter-spacing: 1px;
+}
+
+.efe-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.efe-more[open] {
+  z-index: 20;
+}
+
+.efe-popover {
+  position: absolute;
+  top: calc(100% + 3px);
+  right: 0;
+  display: grid;
+  gap: 4px;
+  width: 205px;
+  padding: 7px;
+  background: #202a33;
+  border: 1px solid #46515b;
+  border-radius: 12px;
+  box-shadow: 0 10px 28px #0009;
+}
+
+#efeFinalHome .efe-popover button {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 10px;
+  text-align: left;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 13px;
+}
+
+#efeFinalHome .efe-popover button:hover {
+  background: #ffffff0a;
+}
+
+.efe-task[data-status="done"] {
+  background: #12352370;
+  border-radius: 10px;
+}
+
+.efe-task[data-status="missed"] {
+  background: #401b2570;
+  border-radius: 10px;
+}
+
+.efe-task[data-status="done"] .efe-task-name {
+  color: #b7c8bc;
+}
+
+.efe-task[data-status="missed"] .efe-task-name {
+  color: #e0bfc6;
+}
+
+.efe-result {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  margin: 0 8px;
+  border-radius: 50%;
+  color: white;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.efe-result.done {
+  background: #23ad55;
+}
+
+.efe-result.missed {
+  background: #e44959;
+}
+
+/* Bestehende Wassersteuerung bleibt nutzbar */
+#efeFinalHome .efe-task > .fp-water {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0 0 4px;
+  padding: 0 4px;
+  display: grid;
+  grid-template-columns: minmax(65px, 1fr) auto;
+  gap: 3px 7px;
+}
+
+#efeFinalHome .fp-water-head {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+#efeFinalHome .fp-water-value {
+  font-size: 12px;
+}
+
+#efeFinalHome .fp-water progress {
+  grid-column: 1;
+  grid-row: 2;
+  height: 3px;
+}
+
+#efeFinalHome .fp-water-controls {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 3px;
+  margin: 0;
+}
+
+#efeFinalHome .fp-water-controls button {
+  min-height: 40px;
+  height: 40px;
+  padding: 4px 7px;
+}
+
+#efeFinalHome .fp-water-controls input {
+  width: 50px;
+  height: 40px;
+  min-height: 40px;
+  font-size: 16px;
+}
+
+#efeFinalHome .fp-water-controls [data-water-custom],
+#efeFinalHome .fp-water-controls [data-water-undo] {
+  width: 35px;
+}
+
+#efeFinalHome .fp-water-controls [data-water-add="250"],
+#efeFinalHome .fp-water-controls [data-water-add="500"] {
+  display: none;
+}
+
+/* Termine bewusst kleiner als Aufgaben */
+.efe-events {
+  margin: 0 5px 5px;
+  padding: 0 4px 0 8px;
+  border-left: 3px solid var(--efe-orange);
+  border-radius: 10px;
+}
+
+.efe-event {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 38px;
+  align-items: center;
+  gap: 10px;
+  min-height: 37px;
+  border-top: 1px solid #ffffff0b;
+}
+
+.efe-event:first-child {
+  border-top: 0;
+}
+
+.efe-event-time {
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -.3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.efe-event-name {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+#efeFinalHome .efe-event .efe-more > summary {
+  width: 38px;
+  min-width: 38px;
+  height: 37px;
+}
+
+/* Wochenziele beim ersten Öffnen eingeklappt */
+.efe-weekly > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 46px;
+  padding: 10px 13px;
+  font-size: 16px;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.efe-weekly > summary::-webkit-details-marker {
+  display: none;
+}
+
+.efe-weekly > summary::after {
+  content: "⌄";
+}
+
+.efe-weekly[open] > summary::after {
+  content: "⌃";
+}
+
+.efe-goal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  padding: 0 9px 10px;
+}
+
+.efe-week-goal {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #ffffff12;
+  border-radius: 11px;
+  background: #ffffff03;
+}
+
+.efe-week-goal strong {
+  display: block;
+  font-size: 13px;
+}
+
+.efe-goal-numbers {
+  display: flex;
+  justify-content: space-between;
+  margin: 6px 0;
+  color: var(--efe-muted);
+  font-size: 11px;
+}
+
+.efe-goal-track {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #353a3e;
+}
+
+.efe-goal-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--efe-orange);
+}
+
+.efe-empty {
+  padding: 13px;
+  color: var(--efe-muted);
+  font-size: 13px;
+}
+
+/* Navigation direkt über dem unteren Geräteabstand */
+#compactBottomNav {
+  display: none !important;
+}
+
+#efeFinalNav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 35;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 5px 8px calc(5px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid #333b43;
+  background: #0c1116f5;
+  backdrop-filter: blur(14px);
+}
+
+#efeFinalNav button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  min-height: 49px;
+  padding: 4px;
+  margin: 0 3px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: #acb3bb;
+  font-size: 10px;
+}
+
+#efeFinalNav button.active {
+  background: #ff991717;
+  color: var(--efe-orange);
+}
+
+#efeFinalNav svg {
+  width: 21px;
+  height: 21px;
+}
+
+/* Timer darf Navigation nicht verdecken */
+.timerbar {
+  bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+body.has-active-timer .wrap {
+  padding-bottom: calc(185px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+@media (max-width: 410px) {
+  .efe-week {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+
+  .efe-date {
+    font-size: 9px;
+  }
+
+  .efe-week-bars {
+    height: 34
 </body>
 </html>
