@@ -10064,5 +10064,1229 @@ body.has-active-timer .wrap {
   render();
 })();
 </script>
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1017">
+<title>FokusPlan · YOU VS YOU</title>
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0d1017;
+  --panel: #161c27;
+  --panel2: #1d2533;
+  --line: #2b3547;
+  --text: #f2f5fa;
+  --muted: #a4afc2;
+  --accent: #ff914d;
+  --green: #66dab0;
+  --red: #ff8d9c;
+  --blue: #93b7ff;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse at top right, #30203355, transparent 45%),
+    var(--bg);
+  color: var(--text);
+  font-size: .92rem;
+}
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button, input, select, textarea { outline-offset: 3px; }
+button:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--accent);
+}
+button {
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--text);
+  padding: 7px 11px;
+  border-radius: 10px;
+}
+button:hover:not(:disabled) { border-color: var(--accent); }
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #221308;
+  font-weight: 750;
+}
+button.danger { color: var(--red); }
+button.icon { min-width: 36px; padding: 7px 9px; }
+button.active { border-color: var(--accent); color: var(--accent); }
+input, select, textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: #101620;
+  color: var(--text);
+  padding: 9px 10px;
+  border-radius: 10px;
+  margin-top: 5px;
+}
+input[type=checkbox] { width: auto; margin: 0; accent-color: var(--accent); }
+textarea { min-height: 72px; resize: vertical; }
+label { display: block; margin: 9px 0; font-size: .86rem; }
+h1, h2, h3, p { margin-top: 0; }
+h1 { font-size: clamp(1.45rem, 3.5vw, 2.05rem); letter-spacing: -.04em; }
+h2 { font-size: 1rem; margin-bottom: 10px; }
+h3 { font-size: .92rem; }
+small, .muted { color: var(--muted); }
+small { line-height: 1.45; }
+
+/* Kompakter, schmalerer Hauptcontainer */
+.wrap { max-width: 860px; margin: auto; padding: 14px 16px 110px; }
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.brand { font-weight: 800; letter-spacing: .12em; font-size: .76rem; }
+.flex { display: flex; align-items: center; gap: 8px; }
+.between { justify-content: space-between; }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+.card {
+  background: linear-gradient(135deg, #19212d, #141a24);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 13px 15px;
+  margin-bottom: 12px;
+}
+.metric {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.metric strong { display: block; font-size: 1.3rem; margin: 3px 0; }
+.metric small { font-size: .72rem; }
+
+/* Kompakter Hero-Bereich */
+.hero {
+  border: 1px solid #68452f;
+  border-radius: 16px;
+  padding: 18px 16px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 0%, #ff914d26, transparent 75%),
+    #171a23;
+  margin-bottom: 12px;
+}
+.hero h1 { margin: 0 0 4px; font-weight: 900; }
+.hero p { margin: 0; color: #d9bbab; font-size: .86rem; }
+.hero .eyebrow {
+  font-size: .68rem;
+  letter-spacing: .16em;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+/* Schmale Aufgaben- und Terminzeilen */
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.item:last-child { border-bottom: 0; }
+.item .body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+.item .title { font-weight: 650; font-size: .88rem; overflow-wrap: anywhere; }
+.item .actions { margin-top: 0; gap: 4px; }
+.item .actions button { padding: 4px 7px; font-size: .76rem; border-radius: 7px; }
+.emoji {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  background: #ffffff08;
+  border: 1px solid #ffffff0b;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+.badge {
+  display: inline-block;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: .68rem;
+  background: #ffffff09;
+  color: var(--muted);
+  margin: 2px 4px 0 0;
+}
+.good { color: var(--green); }
+.bad { color: var(--red); }
+.orange { color: var(--accent); }
+.empty { padding: 12px 0; color: var(--muted); line-height: 1.45; font-size: .85rem; }
+.progress {
+  height: 6px;
+  background: #ffffff0c;
+  border-radius: 9px;
+  overflow: hidden;
+  margin: 8px 0 4px;
+}
+.progress > div {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), #ffd08e);
+  border-radius: inherit;
+}
+.view { display: none; }
+.view.active { display: block; }
+.hidden { display: none !important; }
+.account summary, details summary { cursor: pointer; font-size: .9rem; }
+.account summary { font-weight: 700; }
+#syncStatus { font-size: .78rem; margin: 8px 0 0; color: var(--muted); }
+#identity { overflow-wrap: anywhere; }
+#shade {
+  position: fixed;
+  inset: 0;
+  background: #0009;
+  z-index: 40;
+  backdrop-filter: blur(4px);
+}
+#drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(270px, 84vw);
+  background: #131924;
+  border-right: 1px solid var(--line);
+  z-index: 41;
+  padding: 18px;
+}
+#drawer nav { display: grid; gap: 7px; margin-top: 20px; }
+#drawer nav button { text-align: left; padding: 11px 12px; }
+.drawer-note { margin-top: 20px; line-height: 1.5; font-size: .82rem; }
+dialog {
+  width: min(480px, calc(100vw - 20px));
+  max-height: 90dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #171e2a;
+  color: var(--text);
+  padding: 18px;
+}
+dialog::backdrop { background: #000b; backdrop-filter: blur(5px); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.weekdays { display: flex; flex-wrap: wrap; gap: 5px; }
+.weekdays label {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 2px 0;
+  font-size: .8rem;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+.timerbar {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 20px));
+  z-index: 30;
+  background: #222b3bf5;
+  border: 1px solid #b07646;
+  border-radius: 14px;
+  padding: 10px 14px;
+  box-shadow: 0 10px 35px #0009;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.timerbar strong { font-variant-numeric: tabular-nums; font-size: 1.2rem; }
+.timerbar .timer-name {
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+  font-size: .78rem;
+}
+.table-scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .84rem; }
+th, td {
+  padding: 9px 7px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+th { color: var(--muted); font-weight: 500; }
+th:first-child, td:first-child { white-space: normal; min-width: 130px; }
+.chart-row {
+  display: grid;
+  grid-template-columns: 68px 1fr 68px;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+  font-size: .78rem;
+}
+.chart-row .progress { margin: 0; }
+#toast {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #29354a;
+  border: 1px solid #7f94b6;
+  padding: 10px 14px;
+  border-radius: 10px;
+  max-width: calc(100vw - 24px);
+  z-index: 100;
+  font-size: .85rem;
+}
+.error { color: var(--red); }
+@media(max-width: 680px) {
+  .grid { grid-template-columns: 1fr; gap: 0; }
+  .metrics { grid-template-columns: 1fr 1fr; }
+  .wrap { padding: 12px 12px 120px; }
+  .card { padding: 12px; }
+  .timerbar { flex-wrap: wrap; }
+  .form-row { grid-template-columns: 1fr; gap: 0; }
+  .topbar .brand { font-size: .7rem; }
+}
+@media(prefers-reduced-motion: no-preference) {
+  button { transition: border-color .15s, background .15s; }
+}
+</style>
+</head>
+
+<body>
+<div id="shade" class="hidden" data-action="menu-close"></div>
+
+<aside id="drawer" class="hidden" aria-label="Hauptnavigation">
+  <div class="flex between">
+    <span class="brand">🔥 FOKUSPLAN</span>
+    <button data-action="menu-close" aria-label="Menü schließen">✕</button>
+  </div>
+  <nav>
+    <button data-action="nav" data-view="home">🏠 Home</button>
+    <button data-action="nav" data-view="calendar">📅 Kalender</button>
+    <button data-action="nav" data-view="goals">🎯 Ziele</button>
+    <button data-action="nav" data-view="statistics">📊 Statistik</button>
+  </nav>
+  <p class="muted drawer-note">
+    Dein Maßstab bist du selbst.<br>
+    Ein bewusster Schritt nach dem anderen.
+  </p>
+</aside>
+
+<main class="wrap">
+  <header class="topbar">
+    <div class="flex">
+      <button id="menuButton" data-action="menu"
+        aria-label="Menü öffnen" aria-expanded="false">☰</button>
+      <span class="brand">FOKUSPLAN</span>
+    </div>
+    <small id="todayLabel"></small>
+  </header>
+
+  <section class="card account">
+    <details id="accountDetails">
+      <summary>☁️ Online-Konto</summary>
+      <form id="loginForm">
+        <div class="form-row">
+          <label>E-Mail
+            <input id="email" type="email" autocomplete="username" required>
+          </label>
+          <label>Passwort
+            <input id="password" type="password"
+              autocomplete="current-password" minlength="8" required>
+          </label>
+        </div>
+        <div class="actions">
+          <button class="primary" type="submit">Anmelden</button>
+          <button type="button" data-action="register">Konto erstellen</button>
+        </div>
+      </form>
+      <div id="accountActions" class="hidden">
+        <p id="identity" class="muted"></p>
+        <div class="actions">
+          <button data-action="refresh">🔄 Aktualisieren</button>
+          <button data-action="backup">💾 Datensicherung</button>
+          <button data-action="import">📥 Alte lokale Daten</button>
+          <button data-action="logout">Abmelden</button>
+        </div>
+      </div>
+      <p class="muted" style="margin:8px 0 0;font-size:.78rem">
+        Auf allen Geräten dasselbe Konto verwenden. Bearbeiten benötigt eine Internetverbindung.
+      </p>
+    </details>
+    <p id="syncStatus" role="status" aria-live="polite">Verbindung wird vorbereitet …</p>
+  </section>
+
+  <div id="app">
+    <section id="home" class="view active">
+      <div class="hero">
+        <div class="eyebrow">DEIN TAG. DEINE ENTSCHEIDUNG.</div>
+        <h1>🔥 YOU VS YOU 🔥</h1>
+        <p>⏳ Morgen kann es vorbei sein!</p>
+      </div>
+
+      <div id="whyCard"></div>
+      <div id="homeMetrics" class="metrics"></div>
+
+      <div class="actions" style="margin-bottom:12px">
+        <button class="primary" data-action="new-task">＋ Aufgabe</button>
+        <button data-action="new-event">＋ Termin</button>
+      </div>
+
+      <div class="grid">
+        <section class="card">
+          <h2>✅ Heute &amp; überfällig</h2>
+          <div id="homeTasks"></div>
+        </section>
+        <section class="card">
+          <h2>📅 Deine heutigen Termine</h2>
+          <div id="homeEvents"></div>
+        </section>
+      </div>
+
+      <details class="card">
+        <summary>🔁 Aufgabenserien &amp; Archiv</summary>
+        <p class="muted" style="margin:10px 0 6px;font-size:.82rem">
+          Wiederholungen erzeugen einzelne Tagesdurchführungen.
+          Beim Archivieren bleiben bisherige Ergebnisse erhalten.
+        </p>
+        <div id="seriesList"></div>
+      </details>
+    </section>
+
+    <section id="calendar" class="view">
+      <h1>📅 Dein Kalender</h1>
+      <section class="card">
+        <div class="actions">
+          <button data-action="day-prev" aria-label="Vorheriger Tag">←</button>
+          <input id="calendarDate" type="date"
+            aria-label="Kalendertag" style="width:auto;margin:0">
+          <button data-action="day-next" aria-label="Nächster Tag">→</button>
+          <button data-action="day-today">Heute</button>
+          <button class="primary" data-action="new-task">＋ Aufgabe</button>
+          <button data-action="new-event">＋ Termin</button>
+        </div>
+      </section>
+      <div class="grid">
+        <section class="card">
+          <h2>🗓️ Termine</h2>
+          <div id="calendarEvents"></div>
+        </section>
+        <section class="card">
+          <h2>📌 Aufgaben</h2>
+          <div id="calendarTasks"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="goals" class="view">
+      <div class="flex between" style="margin-bottom:8px">
+        <h1 style="margin:0">🎯 Deine Ziele</h1>
+        <button class="primary" data-action="new-goal">＋ Ziel</button>
+      </div>
+      <p class="muted" style="margin-bottom:12px">Verbinde deine Aufgaben mit dem, was dir wichtig ist.</p>
+      <div id="goalList" class="grid"></div>
+    </section>
+
+    <section id="statistics" class="view">
+      <h1>📊 Dein Fortschritt</h1>
+      <section class="card">
+        <div class="actions" id="periodButtons">
+          <button data-action="period" data-value="week">Woche</button>
+          <button data-action="period" data-value="month">Monat</button>
+          <button data-action="period" data-value="year">Jahr</button>
+          <button data-action="period-prev" aria-label="Vorheriger Zeitraum">←</button>
+          <input id="statsDate" type="date" aria-label="Datum im Statistikzeitraum"
+            style="width:auto;margin:0">
+          <button data-action="period-next" aria-label="Nächster Zeitraum">→</button>
+          <button data-action="period-today">Aktuell</button>
+        </div>
+        <p id="periodLabel" class="muted" style="margin:10px 0 0;font-size:.82rem"></p>
+      </section>
+      <div id="statMetrics" class="metrics"></div>
+      <section class="card">
+        <h2>📈 Geschaffte Aufgaben</h2>
+        <div id="statChart"></div>
+      </section>
+      <section class="card">
+        <h2>🧩 Auswertung nach Aufgabe</h2>
+        <div id="taskStats" class="table-scroll"></div>
+      </section>
+      <section class="card">
+        <h2>🎯 Zeit nach Ziel</h2>
+        <div id="goalStats"></div>
+      </section>
+      <p class="muted" style="font-size:.78rem">
+        Aufgaben zählen nach ihrem geplanten Tag, mit ihrem aktuellen Status.
+        Die Erfüllungsquote berücksichtigt nur bis heute fällige Aufgaben.
+        Zeit zählt nach dem tatsächlichen Arbeitstag in Europe/Berlin.
+        Manuell eingetragene Zeit wird dem Aufgabentag zugeordnet.
+        Laufende Timerzeit zählt erst nach Stopp oder Beenden.
+        Vergangene Zahlen können sich durch spätere Erledigung oder Korrekturen ändern.
+      </p>
+    </section>
+  </div>
+</main>
+
+<div id="timerbar" class="timerbar hidden">
+  <div>
+    <small class="timer-name" id="timerName"></small>
+    <strong id="timerClock">00:00:00</strong>
+    <small id="timerState"></small>
+  </div>
+  <div class="actions">
+    <button id="timerToggle" data-action="timer-toggle">⏸ Stopp</button>
+    <button class="primary" data-action="timer-finish">✅ Beenden</button>
+  </div>
+</div>
+
+<dialog id="editor">
+  <form id="editForm">
+    <h2 id="editorTitle"></h2>
+    <input type="hidden" id="editType">
+    <input type="hidden" id="editId">
+
+    <label>Titel
+      <input id="editName" maxlength="160" required>
+    </label>
+    <label>Emoji · leer lassen für automatischen Vorschlag
+      <input id="editEmoji" maxlength="20" placeholder="✨">
+    </label>
+
+    <div id="taskFields" class="hidden">
+      <label>Tag / Beginn der Wiederholung
+        <input id="editDate" type="date" min="2000-01-01" max="2100-12-31">
+      </label>
+      <div id="repeatFields">
+        <label>Wiederholung
+          <select id="editRepeat">
+            <option value="">Einmalig</option>
+            <option value="daily">Jeden Tag</option>
+            <option value="weekly">Bestimmte Wochentage</option>
+            <option value="monthly">Monatlich</option>
+          </select>
+        </label>
+        <div id="weekdayFields" class="hidden">
+          <label>Alle wie viele Wochen?
+            <input id="editInterval" type="number" min="1" max="52" value="1">
+          </label>
+          <div class="weekdays">
+            <label><input type="checkbox" name="weekday" value="1"> Mo</label>
+            <label><input type="checkbox" name="weekday" value="2"> Di</label>
+            <label><input type="checkbox" name="weekday" value="3"> Mi</label>
+            <label><input type="checkbox" name="weekday" value="4"> Do</label>
+            <label><input type="checkbox" name="weekday" value="5"> Fr</label>
+            <label><input type="checkbox" name="weekday" value="6"> Sa</label>
+            <label><input type="checkbox" name="weekday" value="0"> So</label>
+          </div>
+        </div>
+      </div>
+      <label>Zugehöriges Ziel
+        <select id="editGoal"></select>
+      </label>
+      <label>Lebensbereich
+        <input id="editCategory" maxlength="80" placeholder="z. B. Schule, Sport">
+      </label>
+      <label>Tatsächliche Zeit in Minuten · optional
+        <input id="editMinutes" type="number" min="0" max="100000" step="0.1"
+          placeholder="Leer = vorhandene Zeit unverändert">
+      </label>
+      <small id="taskEditHint"></small>
+    </div>
+
+    <div id="eventFields" class="hidden">
+      <label>Beginn
+        <input id="editStart" type="datetime-local">
+      </label>
+      <label>Ende
+        <input id="editEnd" type="datetime-local">
+      </label>
+      <small>Ortszeit Europe/Berlin.</small>
+    </div>
+
+    <div id="goalFields" class="hidden">
+      <label>Zeitraum
+        <select id="editKind">
+          <option value="week">Woche</option>
+          <option value="month">Monat</option>
+          <option value="year">Jahr</option>
+          <option value="long">Langfristig</option>
+        </select>
+      </label>
+      <label>Fortschritt in Prozent
+        <input id="editProgress" type="number" min="0" max="100" value="0">
+      </label>
+      <label>Warum ist dir dieses Ziel wichtig?
+        <textarea id="editWhy" maxlength="1000"
+          placeholder="Dafür lohnt sich mein täglicher Einsatz …"></textarea>
+      </label>
+      <small>
+        Fortschritt wird bewusst manuell gesetzt.
+        Erledigte Aufgaben und Arbeitszeit werden zusätzlich ausgewertet.
+      </small>
+    </div>
+
+    <p id="formError" class="error" role="alert"></p>
+    <div class="dialog-actions">
+      <button type="button" data-action="editor-close">Abbrechen</button>
+      <button class="primary" id="saveButton" type="submit">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="hidden" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+
+const SUPABASE_URL = "https://itxzpgkbugqswyynxbdj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_4aS7Gt6GrY8kgBzPn5Wsuw_xLq1ctxB";
+const TIMEZONE = "Europe/Berlin";
+const OLD_LOCAL_KEY = "fokusplan-v1";
+
+const $ = id => document.getElementById(id);
+const clone = value => JSON.parse(JSON.stringify(value));
+const uid = () => crypto.randomUUID();
+const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;",
+  '"': "&quot;", "'": "&#39;"
+}[char]));
+
+let client = null;
+let user = null;
+let ready = false;
+let busy = false;
+let authBusy = false;
+let revision = null;
+let currentView = "home";
+let period = "week";
+let selectedDay = null;
+let statsAnchorDay = null;
+let toastTimeout;
+let data = emptyData();
+
+function emptyData() {
+  return {
+    tasks: [], events: [], goals: [], log: [],
+    focusV2: { schema: 2, records: {}, timer: null }
+  };
+}
+
+function notice(text) {
+  $("syncStatus").textContent = text;
+}
+
+function toast(text) {
+  $("toast").textContent = text;
+  $("toast").classList.remove("hidden");
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => $("toast").classList.add("hidden"), 5000);
+}
+
+function berlinDay(value = Date.now()) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(new Date(value));
+  const part = key => parts.find(p => p.type === key).value;
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+function today() { return berlinDay(); }
+
+function dateUTC(day) {
+  return new Date(day + "T12:00:00Z");
+}
+
+function dateString(date) {
+  return date.toISOString().slice(0, 10);
+}
+
+function addDays(day, count) {
+  const date = dateUTC(day);
+  date.setUTCDate(date.getUTCDate() + count);
+  return dateString(date);
+}
+
+function weekday(day) { return dateUTC(day).getUTCDay(); }
+
+function monday(day) {
+  return addDays(day, -((weekday(day) + 6) % 7));
+}
+
+function daysBetween(a, b) {
+  return Math.round((dateUTC(b) - dateUTC(a)) / 86400000);
+}
+
+function monthLastDay(year, monthIndex) {
+  return new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+}
+
+function shiftMonth(day, amount) {
+  const d = dateUTC(day);
+  const original = d.getUTCDate();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() + amount);
+  d.setUTCDate(Math.min(original,
+    monthLastDay(d.getUTCFullYear(), d.getUTCMonth())));
+  return dateString(d);
+}
+
+function displayDate(day) {
+  return dateUTC(day).toLocaleDateString("de-DE", {
+    timeZone: "UTC", day: "2-digit", month: "2-digit", year: "numeric"
+  });
+}
+
+function duration(ms) {
+  const minutes = Math.floor(Math.max(0, ms) / 60000);
+  return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+}
+
+function clock(ms) {
+  const seconds = Math.floor(Math.max(0, ms) / 1000);
+  return [
+    Math.floor(seconds / 3600),
+    Math.floor(seconds / 60) % 60,
+    seconds % 60
+  ].map(n => String(n).padStart(2, "0")).join(":");
+}
+
+function validDay(day) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day || "")) return false;
+  const d = dateUTC(day);
+  return Number.isFinite(d.getTime()) && dateString(d) === day;
+}
+
+function autoEmoji(name, type = "task") {
+  const text = String(name || "").toLocaleLowerCase("de-DE");
+  const rules = [
+    [/fußball|fussball|soccer/, "⚽"],
+    [/gym|fitness|kraft|hantel/, "💪"],
+    [/laufen|joggen|lauftraining/, "🏃"],
+    [/radfahren|fahrrad|cycling/, "🚴"],
+    [/schwimm/, "🏊"],
+    [/yoga|meditation/, "🧘"],
+    [/abitur|abschluss|prüfung|klausur/, "🎓"],
+    [/mathe|rechnen/, "🧮"],
+    [/lernen|schule|hausaufgabe|studium/, "📚"],
+    [/lesen|buch/, "📖"],
+    [/englisch|französisch|sprache|vokabel/, "🗣️"],
+    [/programm|coding|code|informatik/, "💻"],
+    [/arbeit|projekt|bewerbung/, "💼"],
+    [/meeting|besprechung|gespräch/, "🤝"],
+    [/arzt|zahnarzt|gesundheit/, "🩺"],
+    [/einkauf|supermarkt/, "🛒"],
+    [/kochen|essen|ernährung/, "🥗"],
+    [/trinken|wasser/, "💧"],
+    [/schlaf|bett/, "😴"],
+    [/putzen|aufräumen|haushalt/, "🧹"],
+    [/familie|eltern/, "🏡"],
+    [/freund|treffen/, "👋"],
+    [/musik|klavier|gitarre/, "🎵"],
+    [/geld|sparen|finanz/, "💰"],
+    [/urlaub|reise/, "🌍"],
+    [/spazier|natur/, "🌿"]
+  ];
+  return rules.find(([pattern]) => pattern.test(text))?.[1]
+    || ({ task: "📌", event: "📅", goal: "🎯" })[type];
+}
+
+function emoji(item, type) {
+  return item.emoji || autoEmoji(item.name, type);
+}
+
+function normalize(raw) {
+  if (!raw || !["tasks", "events", "goals", "log"].every(
+    key => Array.isArray(raw[key])
+  )) throw Error("Unbekanntes Datenformat. Es wurde nichts überschrieben.");
+
+  const next = clone(raw);
+
+  for (const kind of ["tasks", "events", "goals"]) {
+    const ids = new Set();
+    for (const item of next[kind]) {
+      if (!item || typeof item.id !== "string" ||
+          typeof item.name !== "string" || ids.has(item.id)) {
+        throw Error("Ein gespeicherter Eintrag ist ungültig.");
+      }
+      ids.add(item.id);
+    }
+  }
+
+  if (next.focusV2 && next.focusV2.schema !== 2) {
+    throw Error("Diese Daten benötigen eine andere App-Version.");
+  }
+
+  next.focusV2 ||= { schema: 2, records: {}, timer: null };
+  const state = next.focusV2;
+  if (!state.records || Array.isArray(state.records) ||
+      typeof state.records !== "object") {
+    throw Error("Ungültiger Aufgabenverlauf.");
+  }
+
+  for (const task of next.tasks) {
+    task.anchor ||= validDay(task.due) ? task.due : today();
+    task.interval ||= 1;
+    if (task.repeat === "weekly" && !Array.isArray(task.weekdays)) {
+      task.weekdays = [weekday(task.anchor)];
+    }
+
+    if (task.done && !task.v2Imported) {
+      const key = task.id + "@" + task.anchor;
+      if (!Object.hasOwn(state.records, key)) {
+        state.records[key] = {
+          key, taskId: task.id, date: task.anchor,
+          name: task.name, emoji: task.emoji || "",
+          goalId: task.goalId || "", category: task.category || "",
+          status: "done", completedAt: task.completedAt || null,
+          sessions: []
+        };
+      }
+    }
+    task.v2Imported = true;
+  }
+
+  for (const record of Object.values(state.records)) {
+    if (!record || !validDay(record.date) ||
+        !["open", "done", "missed", "cancelled"].includes(record.status) ||
+        !Array.isArray(record.sessions)) {
+      throw Error("Ein Aufgabenverlauf ist ungültig.");
+    }
+    for (const session of record.sessions) {
+      if (session.manual) {
+        if (!Number.isFinite(session.ms) || session.ms < 0 ||
+            !validDay(session.day)) throw Error("Ungültige manuelle Zeit.");
+      } else if (!Number.isFinite(session.start) ||
+                 !Number.isFinite(session.end) ||
+                 session.end < session.start) {
+        throw Error("Ungültiger Timerabschnitt.");
+      }
+    }
+  }
+
+  if (state.timer) {
+    const timer = state.timer;
+    if (!Object.hasOwn(state.records, timer.key) ||
+        (timer.startedAt !== null && !Number.isFinite(timer.startedAt))) {
+      throw Error("Ungültiger Timerstand.");
+    }
+  }
+
+  return next;
+}
+
+function controls() {
+  $("app").inert = !ready || busy;
+  $("editForm").inert = !ready || busy;
+  $("loginForm").classList.toggle("hidden", !!user);
+  $("accountActions").classList.toggle("hidden", !user);
+  $("identity").textContent = user?.email || "";
+
+  document.querySelectorAll("#timerbar button").forEach(
+    button => button.disabled = !ready || busy
+  );
+  document.querySelectorAll("#accountActions button").forEach(
+    button => button.disabled = busy
+  );
+}
+
+async function refresh(quiet = false) {
+  if (!user || busy || !client) return;
+  const currentUserId = user.id;
+  busy = true;
+  controls();
+  if (!quiet) notice("☁️ Online-Daten werden geladen …");
+
+  try {
+    const result = await client.from("fokusplan")
+      .select("data,version").eq("user_id", currentUserId).maybeSingle();
+
+    if (result.error) throw result.error;
+    if (user?.id !== currentUserId) return;
+
+    data = result.data ? normalize(result.data.data) : emptyData();
+    revision = result.data?.version ?? null;
+    ready = true;
+    render();
+    notice("🟢 Online verbunden · Daten sind aktuell");
+  } catch (error) {
+    ready = false;
+    notice("⚠️ Laden fehlgeschlagen: " + error.message +
+      " · Bitte Aktualisieren.");
+  } finally {
+    busy = false;
+    controls();
+  }
+}
+
+async function commit(change) {
+  if (!ready || busy || !user) {
+    toast("Bitte zuerst anmelden bzw. die Online-Daten aktualisieren.");
+    return false;
+  }
+
+  const currentUserId = user.id;
+  const draft = clone(data);
+  busy = true;
+  controls();
+  notice("☁️ Wird online gespeichert …");
+
+  try {
+    change(draft);
+    const checked = normalize(draft);
+    const nextRevision = revision === null ? 0 : revision + 1;
+    let result;
+
+    if (revision === null) {
+      result = await client.from("fokusplan").insert({
+        user_id: currentUserId, data: checked, version: nextRevision
+      }).select("version").maybeSingle();
+    } else {
+      result = await client.from("fokusplan").update({
+        data: checked, version: nextRevision
+      }).eq("user_id", currentUserId).eq("version", revision)
+        .select("version").maybeSingle();
+    }
+
+    if (result.error) throw result.error;
+    if (!result.data) {
+      throw Error("Auf einem anderen Gerät wurden Daten geändert.");
+    }
+    if (user?.id !== currentUserId) return false;
+
+    data = checked;
+    revision = result.data.version;
+    render();
+    notice("🟢 Online gespeichert · " +
+      new Date().toLocaleTimeString("de-DE", { timeZone: TIMEZONE }));
+    return true;
+  } catch (error) {
+    ready = false;
+    notice("⚠️ Speichern nicht bestätigt: " + error.message +
+      " · Aktualisieren und den Stand prüfen.");
+    $("formError").textContent =
+      "Nicht bestätigt. Dialog schließen, aktualisieren und den Stand prüfen.";
+    window.alert(
+      "Speichern fehlgeschlagen:\n\n" +
+      (error?.message || "Unbekannter Fehler") +
+      (error?.details ? "\n\nDetails: " + error.details : "") +
+      (error?.hint ? "\n\nHinweis: " + error.hint : "")
+    );
+    return false;
+  } finally {
+    busy = false;
+    controls();
+  }
+}
+
+function scheduleMatches(task, day) {
+  if (day < task.anchor) return false;
+  if (task.archiveDate && day > task.archiveDate) return false;
+
+  if (!task.repeat) return day === task.anchor;
+  if (task.repeat === "daily") return true;
+
+  if (task.repeat === "weekly") {
+    const weeks = Math.floor(daysBetween(monday(task.anchor), monday(day)) / 7);
+    return weeks % Math.max(1, Number(task.interval) || 1) === 0 &&
+      (task.weekdays || [weekday(task.anchor)]).includes(weekday(day));
+  }
+
+  if (task.repeat === "monthly") {
+    const current = dateUTC(day);
+    const wanted = Math.min(
+      dateUTC(task.anchor).getUTCDate(),
+      monthLastDay(current.getUTCFullYear(), current.getUTCMonth())
+    );
+    return current.getUTCDate() === wanted;
+  }
+
+  return day === task.anchor;
+}
+
+function occurrence(task, date) {
+  return {
+    key: task.id + "@" + date,
+    taskId: task.id, date,
+    name: task.name, emoji: task.emoji || "",
+    category: task.category || "", goalId: task.goalId || "",
+    status: "open", sessions: [], completedAt: null
+  };
+}
+
+function occurrences(until = today(), source = data) {
+  const map = new Map();
+  const records = source.focusV2?.records || {};
+
+  for (const task of source.tasks) {
+    const end = task.archiveDate && task.archiveDate < until
+      ? task.archiveDate : until;
+
+    if (!task.repeat) {
+      if (task.anchor <= end) {
+        const item = occurrence(task, task.anchor);
+        map.set(item.key, Object.hasOwn(records, item.key)
+          ? { ...item, ...records[item.key] }
+          : item);
+      }
+      continue;
+    }
+
+    for (let day = task.anchor; day <= end; day = addDays(day, 1)) {
+      if (scheduleMatches(task, day)) {
+        const item = occurrence(task, day);
+        map.set(item.key, Object.hasOwn(records, item.key)
+          ? { ...item, ...records[item.key] }
+          : item);
+      }
+    }
+  }
+
+  for (const rec of Object.values(records)) {
+    if (!map.has(rec.key) && rec.date <= until) {
+      map.set(rec.key, rec);
+    }
+  }
+
+  return Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+function render() {
+  const t = today();
+  selectedDay ||= t;
+  statsAnchorDay ||= t;
+  $("todayLabel").textContent = "Heute: " + displayDate(t);
+  if (!$("calendarDate").value) $("calendarDate").value = selectedDay;
+  if (!$("statsDate").value) $("statsDate").value = statsAnchorDay;
+
+  const all = occurrences(t);
+  const openOrOverdue = all.filter(x => x.status === "open" && x.date <= t);
+  const doneCount = all.filter(x => x.status === "done").length;
+
+  $("homeMetrics").innerHTML = `
+    <div class="metric"><small>Offen / Fällig</small><strong>${openOrOverdue.length}</strong></div>
+    <div class="metric"><small>Erledigt</small><strong class="good">${doneCount}</strong></div>
+    <div class="metric"><small>Ziele</small><strong>${data.goals.length}</strong></div>
+    <div class="metric"><small>Termine</small><strong>${data.events.length}</strong></div>
+  `;
+
+  $("homeTasks").innerHTML = openOrOverdue.length
+    ? openOrOverdue.map(item => `
+        <div class="item">
+          <div class="emoji">${esc(emoji(item, "task"))}</div>
+          <div class="body">
+            <div>
+              <div class="title">${esc(item.name)}</div>
+              <span class="badge ${item.date < t ? "bad" : ""}">${esc(displayDate(item.date))}</span>
+              ${item.category ? `<span class="badge">${esc(item.category)}</span>` : ""}
+            </div>
+            <div class="actions">
+              <button class="primary" data-action="toggle-done" data-key="${esc(item.key)}">✓</button>
+            </div>
+          </div>
+        </div>
+      `).join("")
+    : `<div class="empty">Keine offenen Aufgaben für heute.</div>`;
+
+  $("homeEvents").innerHTML = data.events.length
+    ? data.events.map(ev => `
+        <div class="item">
+          <div class="emoji">${esc(emoji(ev, "event"))}</div>
+          <div class="body">
+            <div class="title">${esc(ev.name)}</div>
+          </div>
+        </div>
+      `).join("")
+    : `<div class="empty">Keine Termine eingetragen.</div>`;
+
+  $("goalList").innerHTML = data.goals.length
+    ? data.goals.map(g => `
+        <section class="card">
+          <div class="flex between">
+            <strong>${esc(emoji(g, "goal"))} ${esc(g.name)}</strong>
+            <span class="orange">${Number(g.progress) || 0}%</span>
+          </div>
+          <div class="progress"><div style="width:${Math.min(100, Math.max(0, Number(g.progress) || 0))}%"></div></div>
+          ${g.why ? `<small class="muted">${esc(g.why)}</small>` : ""}
+        </section>
+      `).join("")
+    : `<div class="card empty">Noch keine Ziele angelegt.</div>`;
+
+  const dayTasks = all.filter(x => x.date === selectedDay);
+  $("calendarTasks").innerHTML = dayTasks.length
+    ? dayTasks.map(x => `<div class="item"><div class="emoji">${esc(emoji(x, "task"))}</div><div class="body"><span class="title">${esc(x.name)}</span><span class="badge">${esc(x.status)}</span></div></div>`).join("")
+    : `<div class="empty">Keine Aufgaben am ${esc(displayDate(selectedDay))}.</div>`;
+  $("calendarEvents").innerHTML = `<div class="empty">Keine Tagestermine für ${esc(displayDate(selectedDay))}.</div>`;
+}
+
+function setView(viewName) {
+  currentView = viewName;
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === viewName));
+  $("drawer").classList.add("hidden");
+  $("shade").classList.add("hidden");
+  $("menuButton").setAttribute("aria-expanded", "false");
+  render();
+}
+
+function openEditor(type) {
+  $("editForm").reset();
+  $("formError").textContent = "";
+  $("editType").value = type;
+  $("editorTitle").textContent = type === "task" ? "Neue Aufgabe" : type === "event" ? "Neuer Termin" : "Neues Ziel";
+  $("taskFields").classList.toggle("hidden", type !== "task");
+  $("eventFields").classList.toggle("hidden", type !== "event");
+  $("goalFields").classList.toggle("hidden", type !== "goal");
+  if (type === "task") $("editDate").value = today();
+  $("editor").showModal();
+}
+
+document.addEventListener("click", async e => {
+  const btn = e.target.closest("[data-action]");
+  if (!btn) return;
+  const action = btn.dataset.action;
+
+  if (action === "menu") {
+    $("drawer").classList.remove("hidden");
+    $("shade").classList.remove("hidden");
+    btn.setAttribute("aria-expanded", "true");
+  } else if (action === "menu-close") {
+    $("drawer").classList.add("hidden");
+    $("shade").classList.add("hidden");
+    $("menuButton").setAttribute("aria-expanded", "false");
+  } else if (action === "nav") {
+    setView(btn.dataset.view);
+  } else if (action === "new-task") {
+    openEditor("task");
+  } else if (action === "new-event") {
+    openEditor("event");
+  } else if (action === "new-goal") {
+    openEditor("goal");
+  } else if (action === "editor-close") {
+    $("editor").close();
+  } else if (action === "toggle-done") {
+    const key = btn.dataset.key;
+    await commit(draft => {
+      draft.focusV2.records[key] ||= {
+        key, date: today(), name: "Aufgabe", emoji: "",
+        goalId: "", category: "", status: "open", sessions: [], completedAt: null
+      };
+      const cur = draft.focusV2.records[key];
+      cur.status = cur.status === "done" ? "open" : "done";
+      cur.completedAt = cur.status === "done" ? new Date().toISOString() : null;
+    });
+  } else if (action === "day-prev") {
+    selectedDay = addDays(selectedDay || today(), -1);
+    $("calendarDate").value = selectedDay;
+    render();
+  } else if (action === "day-next") {
+    selectedDay = addDays(selectedDay || today(), 1);
+    $("calendarDate").value = selectedDay;
+    render();
+  } else if (action === "day-today") {
+    selectedDay = today();
+    $("calendarDate").value = selectedDay;
+    render();
+  }
+});
+
+$("editForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const type = $("editType").value;
+  const name = $("editName").value.trim();
+  const em = $("editEmoji").value.trim();
+  if (!name) return;
+
+  const ok = await commit(draft => {
+    if (type === "task") {
+      draft.tasks.push({
+        id: uid(),
+        name,
+        emoji: em,
+        anchor: validDay($("editDate").value) ? $("editDate").value : today(),
+        repeat: $("editRepeat").value,
+        interval: Math.max(1, Number($("editInterval").value) || 1),
+        category: $("editCategory").value.trim(),
+        goalId: $("editGoal").value || "",
+        v2Imported: true
+      });
+    } else if (type === "event") {
+      draft.events.push({ id: uid(), name, emoji: em });
+    } else if (type === "goal") {
+      draft.goals.push({
+        id: uid(),
+        name,
+        emoji: em,
+        kind: $("editKind").value,
+        progress: Math.min(100, Math.max(0, Number($("editProgress").value) || 0)),
+        why: $("editWhy").value.trim()
+      });
+    }
+  });
+  if (ok) $("editor").close();
+});
+
+$("editRepeat").addEventListener("change", () => {
+  $("weekdayFields").classList.toggle("hidden", $("editRepeat").value !== "weekly");
+});
+
+$("calendarDate").addEventListener("change", e => {
+  if (validDay(e.target.value)) {
+    selectedDay = e.target.value;
+    render();
+  }
+});
+
+(async function init() {
+  controls();
+  render();
+  if (window.supabase?.createClient) {
+    client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const { data: sessionData } = await client.auth.getSession();
+    user = sessionData?.session?.user || null;
+    if (user) {
+      await refresh(true);
+    } else {
+      ready = true;
+      controls();
+      notice("Abgemeldet · Lokale Vorschau aktiv");
+    }
+  } else {
+    ready = true;
+    controls();
+    notice("Offline-Vorschau aktiv");
+  }
+})();
+</script>
+</body>
+</html>
 </body>
 </html>
