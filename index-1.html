@@ -1979,7 +1979,7 @@ try {
   client.auth.onAuthStateChange((event, session) => {
     const nextUser = session?.user || null;
     if (nextUser?.id === user?.id) return;
-
+    
     user = nextUser;
     ready = false;
     revision = null;
