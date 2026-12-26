@@ -10110,5 +10110,331 @@ body.has-active-timer .wrap {
   render();
 })();
 </script>
+<!-- YOU VS YOU · Sprachplaner 1.0 · einmal direkt vor </body> einsetzen -->
+<script>
+(()=>{
+'use strict';
+if(document.getElementById('yvDialog'))return;
+
+const catalog={
+Fitness:['+5 kg Muskelmasse (70 kg)','4× Gym pro Woche'],
+Fußball:['Selbstbewusstsein im Fußball','1× Laufen pro Woche','Ausdauer verbessern'],
+Schule:['Q1: Max. 3 Unterkurse','Perspektive nach dem Abitur'],
+Weiterbildung:['KI-Automatisierung','Allgemeine Weiterbildung','KI-Weiterbildung','Wirtschaft lernen','KI-Projekte umsetzen','Gelerntes aktiv anwenden','Neues ausprobieren und praktische Erfahrungen sammeln'],
+Finanzen:['Mit Geld umgehen lernen','Business mit 18','Investieren (Aktien)','Profitable Fähigkeit entwickeln','KI-TikToks erstellen'],
+Persönlichkeitsentwicklung:['Gesetze der Gewinner anwenden','Handysucht besiegen','Disziplin aufbauen','2× Duschen pro Woche','Routinen','Zeit bewusst nutzen'],
+Islam:['Islam (Koran)','Gute Taten'],
+Familie:['Familienzeit','Familie helfen','Zeit mit Schwester','Meinen Eltern etwas zurückgeben','Dankbarkeit und Wertschätzung'],
+Freizeit:['Spaß haben'],
+Leitfragen:['Wer will ich sein?','Was ist wirklich wichtig?']
+};
+const labels=Object.values(catalog).flat();
+const key=s=>String(s).normalize('NFKC').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/×/g,'x').replace(/[^a-z0-9]/g,'');
+const aliases=[
+['Gym','🏋️','2.1','Fitnessstudio|Gym gehen|ins Gym|ins Fitnessstudio|Pumpen'],
+['Fitnessübungen','💪','1','Fitness Übungen|Krafttraining'],
+['Laufen','🏃','4.5','Joggen|Laufen gehen|Joggen gehen'],
+['Fußballtraining','⚽','3','Fußball|Training Fußball'],
+['Duschen','🚿','23.24','Dusche'],
+['KI lernen','🤖','10','AI lernen|K I lernen|KI Weiterbildung'],
+['KI-Projekte','💻','12','KI Projekt|KI Projekte umsetzen'],
+['KI-Automatisierung','⚙️','8','KI Agents'],
+['Wirtschaft lernen','📈','11','Wirtschaft'],
+['Englisch lernen','📚','6','Englisch'],
+['Buch lesen','📖','9','Lesen'],
+['Hausaufgaben','📝','6','Hausaufgaben machen'],
+['Aktien','📈','17','Investieren'],
+['Geld anlegen','💰','15.17','Geld investieren'],
+['Schwester','❤️','30','Aylin|Eileen|Zeit mit Schwester|Zeit mit meiner Schwester'],
+['Familie helfen','🏠','29','Mama helfen|Eltern helfen'],
+['Islam','🕌','26','Koran lesen|Islam lernen'],
+['Kein TikTok','📵','21.22','Kein Tik Tok|TikTok vermeiden'],
+['Bildschirmzeit einhalten','⏳','21.22','Bildschirmzeit'],
+['Social Media','📱','19','KI TikToks'],
+['Fähigkeit entwickeln','🛠️','18','Profitable Fähigkeit entwickeln'],
+['Zukunftsplanung','🧭','7','Nach dem Abi'],
+['Morgenroutine','🌅','24','Morgen Routine'],
+['Abendroutine','🌙','24','Abend Routine'],
+['Meditieren','🧘','24','Meditation'],
+['3L Wasser','💧','24','Drei Liter Wasser|3 Liter Wasser'],
+['Minijob','💼','0','Mini Job'],
+['18. Geburtstag','🎂','0','18 Geburtstag|Achtzehnter Geburtstag']
+];
+const dictionary=new Map();
+for(const a of aliases)for(const word of [a[0],...a[3].split('|')])dictionary.set(key(word),a);
+const fail=s=>{throw Error(s)};
+const by=id=>document.getElementById('yv'+id);
+const dlg=document.createElement('dialog');dlg.id='yvDialog';
+dlg.setAttribute('aria-labelledby','yvTitle');
+dlg.innerHTML='<header><b id="yvTitle">Sprache & KI-Import</b><button id="yvClose" aria-label="Schließen">✕</button></header>'+
+'<div id="yvDays"><button id="yvNow">Heute</button><button id="yvNext">Morgen</button><input id="yvDate" type="date" aria-label="Aufgabentag"></div>'+
+'<label>Aufgaben diktieren oder Importlink einfügen<textarea id="yvText" placeholder="Gym, KI lernen, Schwester, Islam"></textarea></label>'+
+'<small>Tippe ins Feld und nutze das Mikrofon der Tastatur. Trenne Aufgaben mit Komma oder neuer Zeile. Termine: 18:00–20:00 Fußballtraining. Ein Datum im Text oder Link hat Vorrang.</small>'+
+'<div id="yvTools"><button id="yvTalk">🎙 Diktieren</button><button id="yvPreview" class="primary">Vorschau</button></div>'+
+'<p id="yvMsg" role="status"></p><div id="yvRows"></div><button hidden id="yvSave" class="primary">Speichern</button>'+
+'<details><summary>Beispiele & Ziele für Gemini</summary><p>morgen Gym, Laufen und Buch lesen<br>täglich Meditieren<br>jeden Dienstag Müll rausbringen<br>heute Gym erledigt<br>Gym von heute auf morgen verschieben</p><small>Importlinks enthalten den Plan im Klartext. Nur privat verwenden. Sprachdienste des Geräts oder Browsers können Audio online verarbeiten.</small><button id="yvExport">Aktuelle Zielliste anzeigen</button><textarea hidden readonly id="yvList" aria-label="Zielliste zum Kopieren"></textarea></details>';
+document.body.append(dlg);
+const msg=s=>by('Msg').textContent=s;
+let pending=null,writing=false,owner=null;
+function reset(){pending=null;by('Save').hidden=true;by('Rows').replaceChildren();msg('')}
+function setDay(day){by('Date').value=day;reset()}
+by('Now').onclick=()=>setDay(today());
+by('Next').onclick=()=>setDay(addDays(today(),1));
+by('Date').oninput=by('Text').oninput=reset;
+by('Close').onclick=()=>{if(!writing)dlg.close()};
+dlg.oncancel=e=>{if(writing)e.preventDefault()};
+by('Talk').onclick=()=>{by('Text').focus();msg('Jetzt auf das Mikrofon der Tastatur tippen. Danach „Vorschau“ wählen.')};
+function active(){return data.goals.filter(g=>!g.archived)}
+function codeOf(g){let i=labels.findIndex(l=>key(l)===key(g.name));return i<0?'n'+encodeURIComponent(g.name).replace(/~/g,'%7E').replace(/\./g,'%2E'):String(i+1)}
+by('Export').onclick=()=>{
+ if(!ready||!user)return msg('Bitte zuerst anmelden.');
+ const field=by('List');field.hidden=false;
+ field.value='Ersetze die bisherige Zielliste durch diese aktiven Ziele. n-Codes exakt übernehmen:\n'+active().map(g=>codeOf(g)+' | '+(g.area||'Ohne Kategorie')+' | '+g.name).join('\n');
+ field.focus();field.select();
+};
+function dayOf(s){
+ let t=s.toLowerCase(),now=today();
+ if(['h','heute'].includes(t))return now;
+ if(['m','morgen'].includes(t))return addDays(now,1);
+ if(['u','übermorgen','uebermorgen'].includes(t))return addDays(now,2);
+ if(/^\d{8}$/.test(t))t=t.slice(0,4)+'-'+t.slice(4,6)+'-'+t.slice(6);
+ if(!validDay(t)||t<'2000-01-01'||t>'2100-12-31')fail('Ungültiger Tag: '+s);
+ return t
+}
+const weekdays=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+function simple(text){
+ let base=by('Date').value;
+ text=text.trim().replace(/^(?:bitte\s+)?(?:trage?|plane?)\s+(?:mir\s+)?(?:für\s+)?/i,'').replace(/^für\s+/i,'').replace(/\s+ein[.!]?$/i,'');
+ text=text.replace(/^(heute|morgen|übermorgen)\b[: ,]*(?:ein\b[: ,]*)?/i,(_,d)=>{base=dayOf(d);return ''});
+ return text.replace(/(?:,\s*|\s+)(?:nein(?:[ ,]+besser)?|oder besser|ich meine|besser gesagt)[ ,]+/gi,' → ').split(/[\n,;]+|\s+und\s+/i).map(t=>t.trim()).filter(Boolean).map(t=>{
+ t=t.split(' → ').pop().trim().replace(/[.!]$/,'');
+ let date=base;
+ t=t.replace(/^(heute|morgen|übermorgen)\s+/i,(_,d)=>{date=dayOf(d);return ''});
+ const mv=t.match(/^(.+?) (?:von (heute|morgen|übermorgen) )?auf (heute|morgen|übermorgen) verschieben$/i);
+ if(mv)return ['V',mv[2]||date,mv[3],mv[1]];
+ const state=t.match(/^(.+?) (nicht geschafft|erledigt|geschafft|abhaken)$/i);
+ if(state&&!/^ziele abhaken$/i.test(t))return [state[2].toLowerCase()==='nicht geschafft'?'X':'D',date,state[1]];
+ const ev=t.match(/^(?:von )?(\d\d?)(?::(\d\d))?(?: Uhr)?\s*(?:bis|[-–])\s*(\d\d?)(?::(\d\d))?(?: Uhr)?\s+(.+)$/i);
+ if(ev)return ['E',date,ev[1].padStart(2,'0')+(ev[2]||'00'),ev[3].padStart(2,'0')+(ev[4]||'00'),ev[5],'a'];
+ let rep='0';
+ t=t.replace(/^(täglich|jeden tag|jeden (?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag))\s+/i,(_,w)=>{
+ let i=weekdays.findIndex(d=>w.toLowerCase().endsWith(d.toLowerCase()));rep=i<0?'d':'w'+(i||7);return ''});
+ if(/\b(verschieben|löschen|absagen|nein|stattdessen|uhr|nicht geschafft|jeden|wöchentlich)\b/i.test(t)||/\d:\d/.test(t))fail('Bitte genauer formulieren oder Gemini verwenden: '+t);
+ return ['A',date,t,'a',rep]
+ })
+}
+function parse(text){
+ text=text.trim();
+ if(!text)fail('Bitte Aufgaben eingeben.');
+ if(text.length>10000)fail('Bitte in kleinere Listen aufteilen.');
+ if(text.includes('#yv1='))text=text.slice(text.indexOf('#yv1='));
+ if(!text.startsWith('#yv1=')){
+ if(/https?:|~|^#/.test(text))fail('Kein gültiger Importlink.');
+ return simple(text)
+ }
+ return text.slice(5).split('~').map(line=>line.split('!').map(s=>decodeURIComponent(s.replace(/_/g,' '))))
+}
+function time(s){
+ if(!/^(?:[01]\d|2[0-3])[0-5]\d$/.test(s))fail('Uhrzeit ungültig: '+s);
+ return s.slice(0,2)+':'+s.slice(2)
+}
+function build(){
+ if(!user||!ready||busy||owner!==user.id)fail('Bitte Konto prüfen und nach dem Laden erneut öffnen.');
+ const lines=parse(by('Text').value);
+ if(!lines.length||lines.length>40)fail('Bitte 1 bis 40 Einträge verwenden.');
+ const plans=[],seen=new Set(),used=new Set(),cache=new Map();
+ function rows(d){
+ if(Math.abs(daysBetween(today(),d))>730)fail('Datum muss innerhalb von zwei Jahren liegen.');
+ if(!cache.has(d))cache.set(d,occurrences(d).filter(x=>x.date===d));
+ return cache.get(d)
+ }
+ for(const fields of lines){
+ const [op,dt,...f]=fields;
+ if(!['A','E','D','X','V'].includes(op)||fields.length!==({A:5,E:6,D:3,X:3,V:4})[op])fail('Unbekannter oder unvollständiger Befehl: '+op);
+ const date=dayOf(dt),event=op==='E',raw=f[event?2:op==='V'?1:0].trim();
+ if(raw.length>160||!key(raw)||/[\x00-\x1f<>]/.test(raw))fail('Ungültiger Titel: '+raw);
+ const alias=dictionary.get(key(raw)),name=event?raw:(alias?.[0]||raw);
+ if(Math.abs(daysBetween(today(),date))>730)fail('Datum muss innerhalb von zwei Jahren liegen.');
+ const matches=(d)=>rows(d).filter(x=>[key(raw),key(name)].includes(key(x.name)));
+ let plan={op,date,name,ids:[],warnings:[]},part='',id=key(name)+'@'+date;
+ if(event){
+ const start=date+'T'+time(f[0]),end=date+'T'+time(f[1]);
+ if(start>=end)fail('Ende muss am selben Tag nach dem Beginn liegen.');
+ Object.assign(plan,{start,end});part=' · '+start.slice(-5)+'–'+end.slice(-5);
+ id='event:'+id+start;
+ if(data.events.some(e=>!e.archived&&key(e.name)===key(name)&&e.start?.slice(0,16)===start))plan.skip='Termin vorhanden';
+ if(data.events.some(e=>!e.archived&&e.recurrence&&key(e.name)===key(name)&&e.start?.slice(11,16)===start.slice(-5)&&e.start.slice(0,10)<=date&&(!e.recurrence.until||e.recurrence.until>=date)))fail('Gleichnamige Terminserie: bitte im Kalender prüfen.');
+ }else if(op==='A'){
+ const rep=f[2];
+ if(!/^(0|d|w[1-7]+)$/.test(rep))fail('Unbekannte Wiederholung: '+rep);
+ plan.repeat=rep==='d'?'daily':rep==='0'?'':'weekly';
+ plan.weekdays=rep.startsWith('w')?[...new Set([...rep.slice(1)].map(n=>Number(n)%7))]:[];
+ part=plan.repeat==='daily'?' · täglich ab diesem Tag':plan.repeat?' · jede Woche: '+plan.weekdays.map(i=>weekdays[i]).join(', '):'';
+ if(plan.repeat){
+ if(date<today())fail('Neue Serien bitte ab heute oder später planen.');
+ if(data.tasks.some(t=>t.repeat&&!t.archiveDate&&key(t.name)===key(name))||plans.some(t=>t.repeat&&key(t.name)===key(name)))plan.skip='Serie vorhanden';
+ }
+ if(matches(date).length)plan.skip='Aufgabe vorhanden';
+ }else{
+ const found=matches(date);
+ if(found.length!==1)fail('Keine eindeutige Aufgabe für '+displayDate(date)+': '+raw);
+ const item=found[0];
+ plan.name=item.name;plan.recordKey=item.key;
+ if(item.status!=='open'||data.focusV2.timer?.key===item.key)fail(item.name+': nur offene Aufgaben ohne aktiven Timer ändern.');
+ if(used.has(item.key))fail('Mehrere Änderungen derselben Aufgabe: '+name);
+ used.add(item.key);
+ if(op==='V'){
+ plan.to=dayOf(f[0]);
+ if(plan.to===date||plan.to<today()||matches(plan.to).length)fail('Zieldatum belegt oder ungültig: '+name);
+ part=' → '+displayDate(plan.to);
+ id=key(name)+'@'+plan.to;
+ }else if(date>today())fail('Zukünftige Aufgaben nicht bewerten.');
+ }
+ if(seen.has(id)){
+ if(op==='V'||used.size)fail('Doppelte Änderung: '+name);
+ plan.skip='Doppelt in dieser Liste'
+ }
+ seen.add(id);
+ if(op==='A'||event){
+ plan.emoji=alias?.[1]||autoEmoji(name,event?'event':'task');
+ let codes=f[event?3:1];
+ if(codes==='a'){
+ const direct=active().find(g=>key(g.name)===key(name));
+ codes=alias?.[2]||(direct?codeOf(direct):'0');
+ }
+ if(codes!=='0')for(const c of (codes.startsWith('n')?[codes]:codes.split('.'))){
+ let goals=active().filter(g=>codeOf(g)===c||('n'+g.name)===c);
+ if(goals.length!==1)plan.warnings.push('Ziel '+c+' unklar – bitte auswählen');
+ else plan.ids.push(goals[0].id);
+ }
+ plan.ids=[...new Set(plan.ids)]
+ }
+ plan.caption=({A:'Aufgabe',E:'Termin',D:'Als geschafft markieren',X:'Als nicht geschafft markieren',V:'Verschieben'})[op]+' · '+displayDate(date)+part;
+ plans.push(plan)
+ }
+ for(const a of plans.filter(x=>x.repeat&&!x.skip)){
+ for(const b of plans)if(a!==b&&!b.skip&&['A','V'].includes(b.op)&&key(a.name)===key(b.name)&&scheduleMatches({...a,anchor:a.date,interval:1},b.to||b.date))fail('Serie überschneidet sich mit Einzelaufgabe: '+b.name)
+ }
+ return plans
+}
+function node(tag,parent,text){
+ const e=document.createElement(tag);e.textContent=text||'';parent.append(e);return e
+}
+function preview(){
+ reset();
+ try{
+ const plans=build();
+ pending={plans,version:revision,day:today(),account:user.id};
+ for(const a of plans){
+ const div=node('section',by('Rows'));
+ node('strong',div,(a.emoji||'')+' '+a.name);
+ node('small',div,a.caption);
+ if(a.skip){node('small',div,'Übersprungen: '+a.skip);continue}
+ if(!a.emoji)continue;
+ const details=node('details',div),summary=node('summary',details);
+ const describe=()=>{summary.textContent='🎯 '+(a.ids.map(goalName).join(' · ')||'Ohne Ziel')};
+ describe();
+ if(a.warnings.length){
+ details.open=true;node('p',details,a.warnings.join('; '));
+ const label=node('label',details),ok=node('input',label);ok.type='checkbox';label.append(' Ohne das unbekannte Ziel übernehmen');
+ ok.onchange=()=>a.accept=ok.checked||!!a.ids.length;
+ }
+ for(const goal of active()){
+ const label=node('label',details),box=node('input',label);box.type='checkbox';box.checked=a.ids.includes(goal.id);
+ label.append(' '+goal.name);
+ box.onchange=()=>{a.ids=box.checked?[...a.ids,goal.id]:a.ids.filter(id=>id!==goal.id);describe();if(a.warnings.length)a.accept=!!a.ids.length||details.querySelector('input').checked}
+ }
+ }
+ const count=plans.filter(a=>!a.skip).length;
+ by('Save').hidden=!count;
+ by('Save').textContent=count===1?'1 Änderung speichern':count+' Änderungen speichern';
+ msg(count?'Bitte Datum und Ziele prüfen.':'Alles bereits vorhanden.');
+ }catch(e){reset();msg(e.message)}
+}
+by('Preview').onclick=preview;
+function apply(draft,a){
+ const {name,emoji,date,ids,op}=a;
+ if(op==='E'||op==='A'){
+ const common={id:uid(),name,emoji,goalIds:[...ids],goalId:ids[0]||''};
+ if(op==='E'){draft.events.push({...common,start:a.start,end:a.end});return}
+ const task={...common,due:date,anchor:date,repeat:a.repeat,interval:1,weekdays:a.weekdays,category:'',done:false,v2Imported:true,createdAt:new Date().toISOString()};
+ draft.tasks.push(task);
+ if(!task.repeat){const r=occurrence(task,date);draft.focusV2.records[r.key]={...r,goalIds:[...ids]}}
+ return
+ }
+ const r=ensureRecord(draft,a.recordKey);
+ if(op==='V'){r.date=a.to;return}
+ r.status=op==='D'?'done':'missed';r.completedAt=op==='D'?new Date().toISOString():null
+}
+by('Save').onclick=async()=>{
+ if(!pending||writing)return;
+ if(!ready||busy||pending.account!==user?.id||pending.version!==revision||pending.day!==today()){
+ reset();msg('Stand geändert. Bitte Vorschau neu erstellen.');return
+ }
+ const list=pending.plans.filter(a=>!a.skip);
+ if(list.some(a=>a.warnings.length&&!a.accept))return msg('Unbekannte Ziele bitte prüfen und bestätigen.');
+ if(list.some(a=>['V','D','X'].includes(a.op))&&!confirm('Bestehende Aufgaben wie in der Vorschau ändern?'))return;
+ writing=true;dlg.inert=true;msg('Speichere …');
+ try{
+ const success=await commit(draft=>list.forEach(a=>apply(draft,a)));
+ reset();
+ if(success){by('Text').value='';dlg.close();toast('✓ '+list.length+' Änderungen online gespeichert.')}
+ else msg('Speichern nicht bestätigt. Bitte erst online aktualisieren und Kalender prüfen.')
+ }catch(e){reset();msg('Bitte Kalender prüfen: '+e.message)}
+ finally{writing=false;dlg.inert=false}
+};
+let queued='';
+function open(text){
+ if(!ready||!user||busy)return toast('Bitte erst Online-Daten laden.');
+ if(owner!==user.id){by('Text').value='';by('List').value='';owner=user.id}
+ setDay(today());by('List').hidden=true;
+ if(text)by('Text').value=text;
+ dlg.showModal();
+ if(text)preview();
+ else by('Text').focus()
+}
+function incoming(){
+ const hash=location.hash;
+ if(!hash.startsWith('#yv1='))return;
+ try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}
+ queued=hash;sync()
+}
+function sync(){
+ const bar=document.querySelector('#efeFinalHome .efe-create');
+ if(bar&&!by('Open')){
+ const btn=document.createElement('button');btn.id='yvOpen';btn.type='button';
+ btn.textContent='🎙';btn.title='Sprache & KI-Import';btn.setAttribute('aria-label',btn.title);
+ btn.onclick=()=>open();bar.prepend(btn)
+ }
+ if(dlg.open&&owner!==user?.id&&!writing){dlg.close();reset();by('Text').value='';by('List').value=''}
+ if(queued&&user&&ready&&!busy&&!document.querySelector('dialog[open]')){
+ const link=queued;queued='';open(link)
+ }
+}
+window.addEventListener('hashchange',incoming);
+new MutationObserver(sync).observe(document.body,{childList:true,subtree:true});
+incoming();sync();
+})();
+</script>
+<style>
+#efeFinalHome .efe-create #yvOpen{font-size:20px;color:#ff962f;border:1px solid #684525;background:#2c2118;min-width:36px}
+#yvDialog{width:min(510px,96vw);max-height:88dvh;padding:18px;background:#101721;color:#f5f7fb;overscroll-behavior:contain}
+#yvDialog header,#yvDays,#yvTools{display:flex;gap:7px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#yvDialog header{font-size:18px;margin-bottom:12px}
+#yvDialog button{padding:9px 11px;min-height:42px}
+#yvDialog textarea,#yvDate{font-size:16px}
+#yvDate{margin:0;flex:1;min-width:142px}
+#yvDialog textarea{min-height:118px}
+#yvDialog small{display:block;color:#aab8ca;font-size:12px}
+#yvDialog [hidden]{display:none!important}
+#yvDialog section{background:#192331;padding:12px;border-radius:12px;margin:8px 0;overflow-wrap:anywhere}
+#yvDialog details,#yvTools{margin-top:12px;font-size:14px}
+#yvDialog summary{color:#ffac59}
+#yvDialog p{color:#ffc380;margin:10px 0}
+#yvDialog input[type=checkbox]{width:19px;height:19px;vertical-align:middle}
+#yvSave{position:sticky;bottom:0;width:100%}
+</style>
+<!-- Ende Sprachplaner -->
+
 </body>
 </html>
