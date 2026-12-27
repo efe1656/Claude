@@ -10603,6 +10603,213 @@ incoming();sync();
   if(ready && user) render();
 })();
 </script>
+<!-- YOU VS YOU · Wochenziele per Import V3 · einmal vor dem Body-Ende -->
+<script id="yv-week-import">
+(() => {
+'use strict';
+const el=id=>document.getElementById('yv'+id);
+const dlg=el('Dialog'), input=el('Text'), preview=el('Preview'), save=el('Save');
+if(!dlg||!input||!preview||!save||dlg.dataset.weeksV3)return;
+dlg.dataset.weeksV3='1';
+const clean=s=>String(s||'').normalize('NFKC').toLowerCase()
+ .replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'')
+ .replace(/ß/g,'ss').replace(/\s+/gu,' ').trim();
+const names=[
+ ['Gym','Fitnessstudio','Gym gehen','ins Gym','ins Fitnessstudio','Pumpen'],
+ ['Laufen','Laufen gehen','Joggen','Joggen gehen'],
+ ['Duschen','Dusche'],['Schwester','Zeit mit Schwester','Zeit mit meiner Schwester','Aylin','Eileen'],
+ ['Bildschirmzeit einhalten','Bildschirmzeit'],['Buch lesen','Lesen'],
+ ['Meditieren','Meditation'],['KI lernen','AI lernen','K I lernen','KI Weiterbildung'],
+ ['Englisch lernen','Englisch'],['Wirtschaft lernen','Wirtschaft'],['Aktien','Investieren'],
+ ['Fußballtraining','Fußball','Training Fußball'],['Abendroutine','Abend Routine'],
+ ['Morgenroutine','Morgen Routine'],['Islam','Koran lesen','Islam lernen'],
+ ['Fitnessübungen','Fitness Übungen','Krafttraining'],['Kein TikTok','Kein Tik Tok','TikTok vermeiden']
+];
+const aliases=new Map();
+for(const group of names)for(const n of group)aliases.set(clean(n),clean(group[0]));
+const key=n=>aliases.get(clean(n))||clean(n);
+const standard=new Set(names.slice(0,5).map(g=>key(g[0])));
+const targets=()=>data.focusV2.weekTargetsV3||[];
+const hasWeek=t=>/^\s*Wochenziel\b/im.test(t);
+const message=t=>el('Msg').textContent=t;
+const nativePreview=preview.onclick, nativeSave=save.onclick;
+let batch=null,writing=false;
+function resetBatch(){
+ batch=null;
+ el('Text').oninput?.();
+}
+const hint=document.createElement('small');
+hint.textContent='Wochenziel | Buch lesen | 4  ·  1–7 Tage pro Woche';
+el('Tools').before(hint);
+function build(){
+ resetBatch();
+ const raw=input.value;
+ if(!hasWeek(raw))return nativePreview.call(preview);
+ try{
+  if(!ready||busy||!user)throw Error('Bitte erst Konto laden.');
+  const lines=raw.trim().replace(/^```(?:text|plaintext|txt)?\s*\n/i,'').replace(/\n```$/,'')
+    .split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  if(lines.length>40||raw.length>10000)throw Error('Maximal 40 Einträge pro Block.');
+  const regular=[],add=[],skip=[],seen=new Map(targets().map(t=>[key(t.name),t.target]));
+  for(const l of lines){
+   if(!hasWeek(l)){regular.push(l);continue}
+   const [label,name,num,...rest]=l.split('|').map(x=>x.trim());
+   if(label.toLowerCase()!=='wochenziel'||!key(name)||name.length>100||/[<>]/.test(name)||!/^[1-7]$/.test(num)||rest.length)
+     throw Error('Bitte so schreiben: Wochenziel | Buch lesen | 4 (1 bis 7)');
+   const k=key(name);
+   if(standard.has(k)){skip.push(name+' – vorhandener Standardzähler bleibt unverändert');continue}
+   if(seen.has(k)){
+    if(seen.get(k)!==Number(num))throw Error(name+': bereits mit '+seen.get(k)+' Tagen vorhanden. Keine Änderung.');
+    skip.push(name+' – bereits vorhanden');continue
+   }
+   seen.set(k,Number(num));add.push({name,target:Number(num),since:monday(today())});
+  }
+  if(regular.length){
+   if(regular.some(x=>! /^(Aufgabe|Termin|Ziel|Verschieben|Erledigt|Verpasst)\s*\|/i.test(x)))
+    throw Error('Bei gemischten Listen bitte jede Zeile im Importformat schreiben.');
+   try{input.value=regular.join('\n');nativePreview.call(preview)}finally{input.value=raw}
+   if(!el('Rows').children.length)return;
+  }
+  const mixed=regular.length>0&&!save.hidden;
+  for(const line of [...add.map(t=>'🎯 '+t.name+' · '+t.target+'× pro Woche'),...skip]){
+   const card=document.createElement('section');card.textContent=line;el('Rows').append(card)
+  }
+  if(!add.length){if(!mixed)message('Keine neuen Wochenziele.');return}
+  batch={raw,add,mixed,account:user.id,version:revision,day:today()};
+  save.hidden=false;save.textContent='Alle Änderungen speichern';
+  message('Vorschau · Pro Ziel zählt jeder abgehakte Tag einmal.');
+ }catch(e){resetBatch();message(e.message)}
+}
+preview.onclick=build;
+input.addEventListener('input',e=>{
+ batch=null;
+ if(e.inputType==='insertFromPaste'&&hasWeek(input.value))build()
+});
+el('Date').addEventListener('input',()=>batch=null);
+for(const id of ['Now','Next'])el(id).addEventListener('click',()=>batch=null);
+dlg.addEventListener('close',()=>batch=null);
+el('Talk').onclick=async()=>{
+ if(writing)return;
+ const owner=user?.id;
+ try{
+  const t=await navigator.clipboard.readText();
+  if(!dlg.open||owner!==user?.id||writing)return;
+  if(!t.trim())throw Error();
+  input.value=t;build()
+ }catch{input.focus();message('Im Feld lange drücken und „Einfügen“ wählen.')}
+};
+window.addEventListener('paste',e=>{
+ const t=e.clipboardData?.getData('text/plain')||'';
+ if(e.target.id!=='fbInput'||e.target.value.trim()||!hasWeek(t)||!ready||busy||!el('Open'))return;
+ e.preventDefault();e.stopImmediatePropagation();e.target.closest('dialog')?.close();
+ el('Open').click();if(dlg.open){input.value=t;build()}
+},true);
+save.onclick=async()=>{
+ if(writing)return;
+ if(!batch)return nativeSave.call(save);
+ const b=batch;
+ if(!ready||busy||user?.id!==b.account||revision!==b.version||today()!==b.day||input.value!==b.raw){
+  resetBatch();message('Stand geändert. Bitte Vorschau neu erstellen.');return
+ }
+ const append=draft=>{
+  const list=draft.focusV2.weekTargetsV3??=[];
+  for(const t of b.add)if(!list.some(x=>key(x.name)===key(t.name)))list.push(t)
+ };
+ writing=true;
+ try{
+  if(b.mixed){
+   // V2 ruft commit vor dem ersten await auf. Nur diesen Aufruf ergänzen.
+   const original=commit;
+   let result;
+   try{
+    commit=change=>original(draft=>{change(draft);append(draft)});
+    result=nativeSave.call(save)
+   }finally{commit=original}
+   await result;
+   if(save.hidden)batch=null;
+  }else{
+   dlg.inert=true;
+   const ok=await commit(append);
+   resetBatch();
+   if(ok){input.value='';dlg.close();toast('✓ Wochenziele gespeichert')}
+   else message('Speichern nicht bestätigt. Bitte aktualisieren.')
+  }
+ }finally{writing=false;dlg.inert=false}
+};
+  const home = document.getElementById('efeFinalHome');
+  const weeks = document.getElementById('fpWeeklyGoals');
+  function update() {
+    if (!ready || !user) return;
+    const grid = home?.querySelector('.efe-goal-grid');
+    const list = weeks?.querySelector('.wg-list');
+    const history = weeks?.querySelector('.wg-history');
+    const date = weeks?.querySelector('.wg-toolbar strong')?.textContent
+      .match(/(\d{2})\.(\d{2})\.(\d{4})/);
+    const current = monday(today());
+    const selected = date ? date[3]+'-'+date[2]+'-'+date[1] : current;
+    for (const root of [grid,list,history]) {
+      root?.querySelectorAll('[data-yv-custom]').forEach(n=>n.remove());
+    }
+    const rows = occurrences(today());
+    for(const entry of targets()){
+      const {name,target,since}=entry;
+      if(!Number.isInteger(target)||target<1||target>7||!validDay(since))continue;
+      const title=esc(autoEmoji(name,'task')+' '+name);
+      const related=rows.filter(r=>r.date>=since && key(r.name)===key(name));
+      const days = new Set(related.filter(r=>r.status==='done').map(r=>r.date));
+      const count = start => Array.from({length:7},(_,i)=>addDays(start,i))
+        .filter(day=>days.has(day)).length;
+      const track = (n,small) => {
+        const value = Math.min(n,target);
+        const tag = small ? 'span' : 'div';
+        return `<div class="${small?'efe-goal-track':'wg-track'}" role="progressbar"
+          aria-label="${title}" aria-valuemin="0" aria-valuemax="${target}"
+          aria-valuenow="${value}"><${tag} class="${small?'':'wg-fill'}"
+          style="width:${100*value/target}%"></${tag}></div>`;
+      };
+      const n = count(current), m = count(selected), ok = m>=target;
+      grid?.insertAdjacentHTML('beforeend',`
+        <div class="efe-week-goal" data-yv-custom>
+          <strong style="white-space:normal;overflow-wrap:anywhere">${title}</strong>
+          <div class="efe-goal-numbers"><span>${n}/${target}</span>
+          <span>${n>=target?'geschafft':'offen'}</span></div>${track(n,true)}
+        </div>`);
+      if(selected>=since) list?.insertAdjacentHTML('beforeend',`
+        <article data-yv-custom class="wg-card ${ok?'is-complete':''}">
+          <div class="wg-heading"><strong>${title}</strong>
+          <span class="wg-count">${ok?'✓ ':''}${m}/${target}</span></div>
+          ${track(m,false)}
+          <div class="wg-caption">${ok?'Wochenziel erreicht':
+            selected<current?'Wochenziel nicht erreicht':
+            'Noch '+(target-m)+(target-m===1?' Tag':' Tage')}</div>
+        </article>`);
+      const first = since;
+      let known=0, wins=0, cells='';
+      for(let i=8;i>0;i--) {
+        const start=addDays(current,-7*i), c=count(start);
+        const valid=start>=monday(first);
+        if(valid){known++;if(c>=target)wins++;}
+        cells+=`<div class="wg-week" data-result="${!valid?'unknown':c>=target?'yes':'no'}">
+          <small>Ab ${displayDate(start).slice(0,5)}</small>
+          <b>${valid?c+'/'+target:'–'}</b></div>`;
+      }
+      history?.insertAdjacentHTML('beforeend',`
+        <article data-yv-custom class="wg-card" style="margin-top:10px">
+          <div class="wg-heading"><strong>${title}</strong>
+          <span class="wg-caption">${known?wins+'/'+known+' Wochen · '+
+          Math.round(100*wins/known)+' %':'Noch keine abgeschlossene Woche'}</span></div>
+          <div class="wg-history-grid">${cells}</div></article>`);
+    }
+    const summary=weeks?.querySelector('.wg-toolbar + p');
+    if(summary && list) summary.textContent =
+      list.querySelectorAll('.is-complete').length+' von '+list.children.length+
+      ' Wochenzielen erreicht · Montag bis Sonntag';
+  }
+  const watcher = new MutationObserver(update);
+  for(const root of [home,weeks]) if(root) watcher.observe(root,{childList:true});
+  if(ready && user) update();
+})();
+</script>
 
 </body>
 </html>
