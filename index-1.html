@@ -10110,7 +10110,7 @@ body.has-active-timer .wrap {
   render();
 })();
 </script>
-<!-- YOU VS YOU · Sprachplaner 1.0 · einmal direkt vor </body> einsetzen -->
+<!-- YOU VS YOU · Sprachplaner 2.0 · einmal direkt vor </body> einsetzen -->
 <script>
 (()=>{
 'use strict';
@@ -10166,11 +10166,11 @@ const fail=s=>{throw Error(s)};
 const by=id=>document.getElementById('yv'+id);
 const dlg=document.createElement('dialog');dlg.id='yvDialog';
 dlg.setAttribute('aria-labelledby','yvTitle');
-dlg.innerHTML='<header><b id="yvTitle">Sprache & KI-Import</b><button id="yvClose" aria-label="Schließen">✕</button></header>'+
+dlg.innerHTML='<header><b id="yvTitle">Plan einfügen</b><button id="yvClose" aria-label="Schließen">✕</button></header>'+
 '<div id="yvDays"><button id="yvNow">Heute</button><button id="yvNext">Morgen</button><input id="yvDate" type="date" aria-label="Aufgabentag"></div>'+
-'<label>Aufgaben diktieren oder Importlink einfügen<textarea id="yvText" placeholder="Gym, KI lernen, Schwester, Islam"></textarea></label>'+
-'<small>Tippe ins Feld und nutze das Mikrofon der Tastatur. Trenne Aufgaben mit Komma oder neuer Zeile. Termine: 18:00–20:00 Fußballtraining. Ein Datum im Text oder Link hat Vorrang.</small>'+
-'<div id="yvTools"><button id="yvTalk">🎙 Diktieren</button><button id="yvPreview" class="primary">Vorschau</button></div>'+
+'<label>Aufgaben, Termine & Ziele<textarea id="yvText" placeholder="Aufgabe | morgen | Gym&#10;Termin | morgen | 18:00 | 19:30 | Fußballtraining&#10;Ziel | Schule | Jahr | Englisch verbessern"></textarea></label>'+
+'<small>Gemini-Block einfügen oder per Tastatur diktieren. Trenne Aufgaben mit Komma oder neuer Zeile. Termine: 18:00–20:00 Fußballtraining. Ein Datum im Text oder Link hat Vorrang.</small>'+
+'<div id="yvTools"><button id="yvTalk">📋 Einfügen</button><button id="yvPreview" class="primary">Vorschau</button></div>'+
 '<p id="yvMsg" role="status"></p><div id="yvRows"></div><button hidden id="yvSave" class="primary">Speichern</button>'+
 '<details><summary>Beispiele & Ziele für Gemini</summary><p>morgen Gym, Laufen und Buch lesen<br>täglich Meditieren<br>jeden Dienstag Müll rausbringen<br>heute Gym erledigt<br>Gym von heute auf morgen verschieben</p><small>Importlinks enthalten den Plan im Klartext. Nur privat verwenden. Sprachdienste des Geräts oder Browsers können Audio online verarbeiten.</small><button id="yvExport">Aktuelle Zielliste anzeigen</button><textarea hidden readonly id="yvList" aria-label="Zielliste zum Kopieren"></textarea></details>';
 document.body.append(dlg);
@@ -10183,7 +10183,16 @@ by('Next').onclick=()=>setDay(addDays(today(),1));
 by('Date').oninput=by('Text').oninput=reset;
 by('Close').onclick=()=>{if(!writing)dlg.close()};
 dlg.oncancel=e=>{if(writing)e.preventDefault()};
-by('Talk').onclick=()=>{by('Text').focus();msg('Jetzt auf das Mikrofon der Tastatur tippen. Danach „Vorschau“ wählen.')};
+by('Talk').onclick=async()=>{
+ const account=owner;
+ try{
+ const t=await navigator.clipboard.readText();
+ if(!dlg.open||account!==user?.id||writing)return;
+ if(!t.trim())throw Error();
+ by('Text').value=t;preview()
+ }catch{by('Text').focus();msg('Im Textfeld lange drücken und „Einfügen“ wählen.')}
+};
+by('Text').addEventListener('input',e=>{if(e.inputType==='insertFromPaste')preview()});
 function active(){return data.goals.filter(g=>!g.archived)}
 function codeOf(g){let i=labels.findIndex(l=>key(l)===key(g.name));return i<0?'n'+encodeURIComponent(g.name).replace(/~/g,'%7E').replace(/\./g,'%2E'):String(i+1)}
 by('Export').onclick=()=>{
@@ -10223,10 +10232,35 @@ function simple(text){
  return ['A',date,t,'a',rep]
  })
 }
+
+const kinds={woche:'week',monat:'month',jahr:'year',langfristig:'long'};
+const areas=typeof goalAreas==='undefined'?Object.keys(catalog):goalAreas;
+const norm=v=>v.normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim();
+const structured=t=>/^(Aufgabe|Termin|Ziel|Verschieben|Erledigt|Verpasst)\s*\|/im.test(t);
+function line(t,i){
+ const [type,...f]=t.split('|').map(v=>v.trim());
+ const [a,b,c,d,e]=f;
+ const invalid=()=>fail('Zeile '+(i+1)+' prüfen: '+t);
+ if(f.some(v=>!v))invalid();
+ switch(type.toLowerCase()){
+ case 'ziel':if(f.length===3)return ['Z',a,b,c];break;
+ case 'aufgabe':if(f.length>=2&&f.length<=4)return ['A',a,b,c||'a',d||'0'];break;
+ case 'termin':if(f.length===4||f.length===5){
+ const fmt=v=>/^\d{1,2}:\d{2}$/.test(v)?v.replace(':','').padStart(4,'0'):v;
+ return ['E',a,fmt(b),fmt(c),d,e||'a']
+ }break;
+ case 'verschieben':if(f.length===3)return ['V',...f];break;
+ case 'erledigt':if(f.length===2)return ['D',...f];break;
+ case 'verpasst':if(f.length===2)return ['X',...f];break;
+ }
+ invalid()
+}
 function parse(text){
  text=text.trim();
  if(!text)fail('Bitte Aufgaben eingeben.');
  if(text.length>10000)fail('Bitte in kleinere Listen aufteilen.');
+ text=text.replace(/^```(?:txt|text|plaintext)?\s*\n/i,'').replace(/\n```$/,'').trim();
+ if(structured(text))return text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line);
  if(text.includes('#yv1='))text=text.slice(text.indexOf('#yv1='));
  if(!text.startsWith('#yv1=')){
  if(/https?:|~|^#/.test(text))fail('Kein gültiger Importlink.');
@@ -10248,7 +10282,23 @@ function build(){
  if(!cache.has(d))cache.set(d,occurrences(d).filter(x=>x.date===d));
  return cache.get(d)
  }
+ const available=active();
+ for(const [,areaName,period,title] of lines.filter(l=>l[0]==='Z')){
+ const area=areas.find(x=>key(x)===key(areaName)),kind=kinds[period.toLowerCase()];
+ if(!area||typeof kind!=='string'||!title||title.length>160||/[\x00-\x1f<>;]/.test(title)||!key(title))fail('Ziel prüfen: '+title+' · '+areaName+' · '+period);
+ const matches=available.filter(g=>norm(g.name)===norm(title));
+ if(matches.length>1)fail('Mehrdeutiges Ziel: '+title);
+ if(matches.length){
+ const old=matches[0];
+ if(old.area!==area||old.kind!==kind)fail('Ziel bereits mit anderem Zeitraum oder Bereich vorhanden: '+title);
+ plans.push({op:'Z',name:title,caption:area+' · '+period,skip:'Ziel vorhanden'});continue
+ }
+ if(data.goals.some(g=>g.archived&&norm(g.name)===norm(title)))fail('Bereits archiviert – bitte in Ziele prüfen: '+title);
+ const goal={id:uid(),name:title,area,kind,emoji:autoEmoji(title,'goal'),progress:0,why:'',archived:false};
+ available.push(goal);plans.push({op:'Z',name:title,emoji:goal.emoji,goal,caption:'Neues Ziel · '+area+' · '+period,warnings:[]})
+ }
  for(const fields of lines){
+ if(fields[0]==='Z')continue;
  const [op,dt,...f]=fields;
  if(!['A','E','D','X','V'].includes(op)||fields.length!==({A:5,E:6,D:3,X:3,V:4})[op])fail('Unbekannter oder unvollständiger Befehl: '+op);
  const date=dayOf(dt),event=op==='E',raw=f[event?2:op==='V'?1:0].trim();
@@ -10302,8 +10352,8 @@ function build(){
  const direct=active().find(g=>key(g.name)===key(name));
  codes=alias?.[2]||(direct?codeOf(direct):'0');
  }
- if(codes!=='0')for(const c of (codes.startsWith('n')?[codes]:codes.split('.'))){
- let goals=active().filter(g=>codeOf(g)===c||('n'+g.name)===c);
+ if(codes!=='0')for(const c of (codes.includes(';')?codes.split(';').map(x=>x.trim()):/^\d+(?:\.\d+)*$/.test(codes)?codes.split('.'):[codes])){
+ let goals=available.filter(g=>codeOf(g)===c||('n'+g.name)===c||norm(g.name)===norm(c));
  if(goals.length!==1)plan.warnings.push('Ziel '+c+' unklar – bitte auswählen');
  else plan.ids.push(goals[0].id);
  }
@@ -10323,23 +10373,23 @@ function node(tag,parent,text){
 function preview(){
  reset();
  try{
- const plans=build();
+ const plans=build(),choices=active().concat(plans.filter(p=>p.goal).map(p=>p.goal));
  pending={plans,version:revision,day:today(),account:user.id};
  for(const a of plans){
  const div=node('section',by('Rows'));
  node('strong',div,(a.emoji||'')+' '+a.name);
  node('small',div,a.caption);
  if(a.skip){node('small',div,'Übersprungen: '+a.skip);continue}
- if(!a.emoji)continue;
+ if(!a.emoji||a.goal)continue;
  const details=node('details',div),summary=node('summary',details);
- const describe=()=>{summary.textContent='🎯 '+(a.ids.map(goalName).join(' · ')||'Ohne Ziel')};
+ const describe=()=>{summary.textContent='🎯 '+(a.ids.map(id=>choices.find(g=>g.id===id)?.name).join(' · ')||'Ohne Ziel')};
  describe();
  if(a.warnings.length){
  details.open=true;node('p',details,a.warnings.join('; '));
  const label=node('label',details),ok=node('input',label);ok.type='checkbox';label.append(' Ohne das unbekannte Ziel übernehmen');
  ok.onchange=()=>a.accept=ok.checked||!!a.ids.length;
  }
- for(const goal of active()){
+ for(const goal of choices){
  const label=node('label',details),box=node('input',label);box.type='checkbox';box.checked=a.ids.includes(goal.id);
  label.append(' '+goal.name);
  box.onchange=()=>{a.ids=box.checked?[...a.ids,goal.id]:a.ids.filter(id=>id!==goal.id);describe();if(a.warnings.length)a.accept=!!a.ids.length||details.querySelector('input').checked}
@@ -10354,6 +10404,7 @@ function preview(){
 by('Preview').onclick=preview;
 function apply(draft,a){
  const {name,emoji,date,ids,op}=a;
+ if(op==='Z'){draft.goals.push(a.goal);return}
  if(op==='E'||op==='A'){
  const common={id:uid(),name,emoji,goalIds:[...ids],goalId:ids[0]||''};
  if(op==='E'){draft.events.push({...common,start:a.start,end:a.end});return}
@@ -10393,6 +10444,12 @@ function open(text){
  if(text)preview();
  else by('Text').focus()
 }
+document.addEventListener('paste',e=>{
+ if(e.target.id!=='fbInput'||!user||!ready||busy||writing||e.target.value.trim())return;
+ const t=e.clipboardData?.getData('text/plain')||'';
+ if(!structured(t))return;
+ e.preventDefault();e.target.closest('dialog')?.close();open(t)
+});
 function incoming(){
  const hash=location.hash;
  if(!hash.startsWith('#yv1='))return;
@@ -10401,9 +10458,15 @@ function incoming(){
 }
 function sync(){
  const bar=document.querySelector('#efeFinalHome .efe-create');
+ for(const [id,target] of [['Calendar','#calendar [data-action="new-event"]'],['Goals','#goals [data-action="new-goal"]']]){
+ const ref=document.querySelector(target);
+ if(!ref||by(id))continue;
+ const b=document.createElement('button');b.id='yv'+id;b.type='button';b.textContent='📋';b.setAttribute('aria-label','Plan einfügen');
+ b.onclick=()=>{open();if(id==='Calendar'&&dlg.open)setDay(document.getElementById('calendarDate').value||today())};ref.after(b)
+ }
  if(bar&&!by('Open')){
  const btn=document.createElement('button');btn.id='yvOpen';btn.type='button';
- btn.textContent='🎙';btn.title='Sprache & KI-Import';btn.setAttribute('aria-label',btn.title);
+ btn.textContent='📋';btn.title='Plan einfügen';btn.setAttribute('aria-label',btn.title);
  btn.onclick=()=>open();bar.prepend(btn)
  }
  if(dlg.open&&owner!==user?.id&&!writing){dlg.close();reset();by('Text').value='';by('List').value=''}
@@ -10435,6 +10498,5 @@ incoming();sync();
 #yvSave{position:sticky;bottom:0;width:100%}
 </style>
 <!-- Ende Sprachplaner -->
-
 </body>
 </html>
