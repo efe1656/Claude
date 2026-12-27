@@ -10498,5 +10498,111 @@ incoming();sync();
 #yvSave{position:sticky;bottom:0;width:100%}
 </style>
 <!-- Ende Sprachplaner -->
+<!-- YOU VS YOU: zwei zusätzliche Wochenzähler -->
+<script id="yv-extra-weeks">
+(() => {
+  "use strict";
+  if (document.querySelectorAll('#yv-extra-weeks').length > 1 ||
+      typeof weeklyOnlyDefinition === 'function') return;
+  const defs = [
+    ['2× Zeit mit Schwester pro Woche','❤️ Zeit mit Schwester',2,
+      ['Schwester','Zeit mit Schwester','Zeit mit meiner Schwester','Aylin']],
+    ['7× Bildschirmzeit einhalten pro Woche','📵 Bildschirmzeit einhalten',7,
+      ['Bildschirmzeit einhalten','Bildschirmzeit']]
+  ];
+  const clean = s => String(s || '').normalize('NFKC').toLowerCase()
+    .replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'')
+    .replace(/×/g,'x').replace(/\s+/g,' ').trim();
+  const match = (g,d) => g.kind === 'week' && clean(g.name) === clean(d[0]);
+  const extra = g => defs.some(d => match(g,d));
+
+  // Nur die Anzeige filtern. Keine Änderung an gespeicherten Zielen.
+  function withoutWeekly(fn) {
+    return function(...args) {
+      const original = data;
+      data = {...original,goals:original.goals.filter(g=>!extra(g))};
+      try { return fn.apply(this,args); } finally { data = original; }
+    };
+  }
+  renderGoals = withoutWeekly(renderGoals);
+  renderStats = withoutWeekly(renderStats);
+
+  const home = document.getElementById('efeFinalHome');
+  const weeks = document.getElementById('fpWeeklyGoals');
+  function update() {
+    if (!ready || !user) return;
+    const grid = home?.querySelector('.efe-goal-grid');
+    const list = weeks?.querySelector('.wg-list');
+    const history = weeks?.querySelector('.wg-history');
+    const date = weeks?.querySelector('.wg-toolbar strong')?.textContent
+      .match(/(\d{2})\.(\d{2})\.(\d{4})/);
+    const current = monday(today());
+    const selected = date ? date[3]+'-'+date[2]+'-'+date[1] : current;
+    for (const root of [grid,list,history]) {
+      root?.querySelectorAll('[data-yv-week]').forEach(n=>n.remove());
+    }
+    const rows = occurrences(today());
+    for (const d of defs) {
+      const goal = data.goals.find(g=>!g.archived && match(g,d));
+      if (!goal) continue;
+      const [,title,target,names] = d;
+      const aliases = new Set([...names,d[0]].map(clean));
+      const related = rows.filter(r=>aliases.has(clean(r.name)) ||
+        (r.goalIds || [r.goalId]).includes(goal.id));
+      const days = new Set(related.filter(r=>r.status==='done').map(r=>r.date));
+      const count = start => Array.from({length:7},(_,i)=>addDays(start,i))
+        .filter(day=>days.has(day)).length;
+      const track = (n,small) => {
+        const value = Math.min(n,target);
+        const tag = small ? 'span' : 'div';
+        return `<div class="${small?'efe-goal-track':'wg-track'}" role="progressbar"
+          aria-label="${title}" aria-valuemin="0" aria-valuemax="${target}"
+          aria-valuenow="${value}"><${tag} class="${small?'':'wg-fill'}"
+          style="width:${100*value/target}%"></${tag}></div>`;
+      };
+      const n = count(current), m = count(selected), ok = m>=target;
+      grid?.insertAdjacentHTML('beforeend',`
+        <div class="efe-week-goal" data-yv-week>
+          <strong style="white-space:normal;overflow-wrap:anywhere">${title}</strong>
+          <div class="efe-goal-numbers"><span>${n}/${target}</span>
+          <span>${n>=target?'geschafft':'offen'}</span></div>${track(n,true)}
+        </div>`);
+      list?.insertAdjacentHTML('beforeend',`
+        <article data-yv-week class="wg-card ${ok?'is-complete':''}">
+          <div class="wg-heading"><strong>${title}</strong>
+          <span class="wg-count">${ok?'✓ ':''}${m}/${target}</span></div>
+          ${track(m,false)}
+          <div class="wg-caption">${ok?'Wochenziel erreicht':
+            selected<current?'Wochenziel nicht erreicht':
+            'Noch '+(target-m)+(target-m===1?' Tag':' Tage')}</div>
+        </article>`);
+      const first = related.reduce((v,r)=>r.date<v?r.date:v,today());
+      let known=0, wins=0, cells='';
+      for(let i=8;i>0;i--) {
+        const start=addDays(current,-7*i), c=count(start);
+        const valid=start>=monday(first);
+        if(valid){known++;if(c>=target)wins++;}
+        cells+=`<div class="wg-week" data-result="${!valid?'unknown':c>=target?'yes':'no'}">
+          <small>Ab ${displayDate(start).slice(0,5)}</small>
+          <b>${valid?c+'/'+target:'–'}</b></div>`;
+      }
+      history?.insertAdjacentHTML('beforeend',`
+        <article data-yv-week class="wg-card" style="margin-top:10px">
+          <div class="wg-heading"><strong>${title}</strong>
+          <span class="wg-caption">${known?wins+'/'+known+' Wochen · '+
+          Math.round(100*wins/known)+' %':'Noch keine abgeschlossene Woche'}</span></div>
+          <div class="wg-history-grid">${cells}</div></article>`);
+    }
+    const summary=weeks?.querySelector('.wg-toolbar + p');
+    if(summary && list) summary.textContent =
+      list.querySelectorAll('.is-complete').length+' von '+list.children.length+
+      ' Wochenzielen erreicht · Montag bis Sonntag';
+  }
+  const watcher = new MutationObserver(update);
+  for(const root of [home,weeks]) if(root) watcher.observe(root,{childList:true});
+  if(ready && user) render();
+})();
+</script>
+
 </body>
 </html>
