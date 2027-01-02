@@ -10933,6 +10933,119 @@ renderStats=function(...args){
 update();
 })();
 </script>
+<style>
+/* Alte Einzelauswahl ausblenden */
+#editForm label:has(#editGoal) {
+  display: none !important;
+}
 
+/* Kompakte Mehrfachauswahl */
+#fpGoalOptions {
+  display: grid;
+  grid-template-columns: 1fr;
+  max-height: 32dvh;
+  overflow-y: auto;
+  gap: 6px;
+  padding-right: 3px;
+}
+
+#fpGoalOptions label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 10px;
+  font-size: 14px;
+  border: 1px solid #344154;
+  border-radius: 11px;
+  background: #141d28;
+  cursor: pointer;
+}
+
+#fpGoalOptions input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: #ff914d;
+}
+
+#fpGoalOptions label:has(:checked) {
+  border-color: #ff914d;
+  background: #ff914d18;
+  color: #ffb078;
+}
+</style>
+
+<script>
+(() => {
+  "use strict";
+
+  const box = document.getElementById("fpGoalAssignment");
+
+  if (!box || box.dataset.multi) return;
+  box.dataset.multi = "1";
+
+  const save = commit;
+
+  commit = function(change) {
+
+    if (
+      !$("editor").open ||
+      $("editType").value !== "task"
+    ) {
+      return save(change);
+    }
+
+    const ids = [
+      ...box.querySelectorAll(
+        'input[name="fpLinkedGoal"]:checked'
+      )
+    ].map(input => input.value);
+
+    const key = $("editId").value;
+    const series = $("fpApplySeries").checked;
+
+    function assign(item) {
+      item.goalIds = [...ids];
+      item.goalId = ids[0] || "";
+    }
+
+    return save(draft => {
+
+      const old = new Set(
+        draft.tasks.map(t => t.id)
+      );
+
+      change(draft);
+
+      const records = draft.focusV2.records;
+
+      const task = key
+        ? draft.tasks.find(
+            t => t.id === records[key]?.taskId
+          )
+        : draft.tasks.find(
+            t => !old.has(t.id)
+          );
+
+      if (key) {
+        assign(records[key]);
+      }
+
+      if (!task || (key && task.repeat && !series)) {
+        return;
+      }
+
+      assign(task);
+
+      for (const record of Object.values(records)) {
+        if (record.taskId === task.id) {
+          assign(record);
+        }
+      }
+    });
+  };
+})();
+</script>
 </body>
 </html>
